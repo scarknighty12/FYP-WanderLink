@@ -1,0 +1,126 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(180deg, #FFF8E7 0%, #FFE8B9 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Fade In Animation */
+@keyframes fadeIn {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+    animation: fadeIn 0.8s ease-out forwards;
+}
+
+/* Shared Card Style  */
+.auth-container {
+    background: #FFF9E6;
+    padding: 40px;
+    width: 90%;
+    max-width: 450px;
+    border-radius: 20px;
+    border: 2px solid #D1A24A;
+    box-shadow: 0px 8px 25px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+/* Titles */
+.auth-title {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #2c2c2c;
+}
+
+/* Labels + Inputs */
+label {
+    text-align: left;
+    display: block;
+    font-weight: 600;
+    margin: 10px 0 5px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid #C4932F;
+    background: #fffdf5;
+    outline: none;
+    transition: 0.3s ease;
+}
+
+input:focus {
+    border-color: #E0A800;
+    box-shadow: 0 0 5px rgba(224, 168, 0, 0.3);
+}
+
+/* Buttons */
+.auth-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #F4B400;
+    color: white;
+    border: none;
+    border-radius: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.auth-btn:hover {
+    background: #DFA000;
+    transform: translateY(-2px);
+}
+
+/* Success + Error messages */
+.error-msg {
+    background: #ffdfdf;
+    color: #c0392b;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.success-msg {
+    background: #e0ffd8;
+    color: #137a1e;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+/* Link Text */
+.text-link {
+    margin-top: 20px;
+    font-size: 0.95rem;
+}
+
+.text-link a {
+    font-weight: 600;
+    color: #C28C23;
+    text-decoration: none;
+}
+
+.text-link a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .auth-container {
+        padding: 30px 20px;
+    }
+    .auth-title {
+        font-size: 1.7rem;
+    }
+}

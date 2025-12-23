@@ -1,0 +1,153 @@
+:root {
+    --sidebar-width: 240px;
+    --sidebar-width-collapsed: 80px;
+
+    --soft-yellow-1: #FFF8E7;
+    --soft-yellow-2: #F6D77A;
+}
+
+/* SIDEBAR LAYOUT ---------------------------------------- */
+
+.sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: linear-gradient(180deg, var(--soft-yellow-2), var(--soft-yellow-1));
+    border-right: 2px solid #D4A748;
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Keeps logout at bottom */
+    transition: width .3s ease;
+    padding: 15px 12px;
+}
+
+.sidebar.collapsed {
+    width: var(--sidebar-width-collapsed);
+}
+
+/* TOP SECTION -------------------------------------------- */
+
+.sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.logo-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;   /* NEW: vertically centers */
+    width: 100%;
+    padding: 0;            /* NEW */
+    margin: 0;             /* NEW */
+    height: auto;          /* NEW */
+}
+
+.logo {
+    display: block;        /* NEW: removes unwanted bottom whitespace */
+    width: 80px;
+    height: auto;
+    padding: 0;            /* NEW */
+    margin: 0;             /* NEW */
+    transition: .3s ease;
+}
+
+.sidebar.collapsed .logo {
+    width: 45px;
+}
+
+/* Collapse Button Positioned RIGHT of Logo */
+.toggle-btn {
+    position: absolute;
+    right: 0;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* MENU ---------------------------------------------------- */
+
+.sidebar-menu {
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-weight: 600;
+    color: #333;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.menu-item:hover {
+    background: rgba(255,255,255,0.5);
+}
+
+.sidebar.collapsed .menu-item span {
+    display: none;
+}
+
+.menu-item.active {
+    background: white;
+    border: 1px solid #D6A646;
+}
+
+.menu-icon {
+    width: 22px;
+    height: 22px;
+    display: block;
+    object-fit: contain;
+    color: #000000;
+}
+
+/* SUBMENU ------------------------------------------------- */
+
+.submenu {
+    display: none;
+    flex-direction: column;
+    margin-left: 20px;
+}
+
+.menu-group.open .submenu {
+    display: flex;
+}
+
+/* SUBMENU ITEMS (match main menu design) */
+.submenu a,
+.submenu-item {
+    display: block;
+    padding: 8px 14px 8px 38px;  /* ← reduced indentation */
+    font-size: 0.93rem;
+    font-weight: 500;
+    color: #333;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: 0.2s ease;
+    margin: 0; /* removes extra spacing */
+}
+
+/* Hover effect matching main menu hover */
+.submenu a:hover,
+.submenu-item:hover {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+/* Collapsed sidebar — hide submenu text */
+.sidebar.collapsed .submenu a,
+.sidebar.collapsed .submenu-item {
+    display: none;
+}
+
+
+
