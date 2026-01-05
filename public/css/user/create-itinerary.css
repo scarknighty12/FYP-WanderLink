@@ -1,0 +1,371 @@
+/* Itinerary creation layout */
+.itinerary-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.page-subtitle {
+    margin: 4px 0 0;
+    color: #5f4b21;
+}
+
+.header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #55c26a;
+    box-shadow: 0 0 0 6px rgba(85, 194, 106, 0.18);
+}
+
+.itinerary-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.section-card {
+    background: #ffffff;
+    border: 2px solid #C9A24E;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+.section-card * {
+    box-sizing: border-box;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.section-header h3 {
+    margin: 0;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    background: #fff4d4;
+    border: 1px solid #e9c571;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #7a5206;
+    font-size: 0.9rem;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.pill.ghost {
+    background: #fff4d4;
+    color: #7a5206;
+    border: 1px solid #e9c571;
+}
+
+.pill.soft {
+    background: #eef2ff;
+    color: #2b3a74;
+    border: 1px solid #cad3ff;
+}
+
+.helper-text {
+    color: #666;
+    font-style: italic;
+    margin-bottom: 12px;
+}
+
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px 20px;
+    margin-top: 8px;
+    width: 100%;
+}
+
+.itinerary-form .input-box,
+.itinerary-form .textarea-box {
+    margin-bottom: 0;
+}
+
+.itinerary-form .input-box,
+.itinerary-form select.input-box,
+.itinerary-form .textarea-box {
+    background: #fffdfa;
+    border-color: #e1c37e;
+    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.itinerary-form .input-box:focus,
+.itinerary-form select.input-box:focus,
+.itinerary-form .textarea-box:focus {
+    outline: none;
+    border-color: #c18b2f;
+    box-shadow: 0 0 0 3px rgba(193, 139, 47, 0.22);
+    background: #fff;
+}
+
+.label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.pill-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pill-option {
+    position: relative;
+}
+
+.pill-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pill-option label {
+    display: inline-block;
+    padding: 10px 16px;
+    border: 2px solid #C9A24E;
+    border-radius: 14px;
+    background: #FBE7A2;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.pill-option input:checked + label {
+    background: #F2C965;
+    box-shadow: 0 0 0 2px #b88d2a inset;
+}
+
+.pill-option label:hover {
+    background: #f7d88f;
+}
+
+.day-block {
+    border: 1px dashed #e4c36b;
+    border-radius: 14px;
+    padding: 16px;
+    background: #fffaf0;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.day-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: 700;
+    color: #754C00;
+}
+
+.day-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.ghost-btn {
+    padding: 10px 16px;
+    border: 2px solid #C9A24E;
+    border-radius: 12px;
+    background: #fff4d4;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.ghost-btn:hover {
+    background: #f2c965;
+}
+
+.remove-btn {
+    background: #ffe1e1;
+    border-color: #e29090;
+}
+
+.remove-btn:hover {
+    background: #f5b9b9;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.done-btn {
+    min-width: 160px;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.alert-box {
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: 2px solid #c9a24e;
+    background: #fff9e0;
+    color: #754C00;
+}
+
+.alert-error {
+    border-color: #e58d8d;
+    background: #ffe6e6;
+    color: #8b1d1d;
+}
+
+.alert-box ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+.inline-note {
+    color: #555;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 640px) {
+    .section-card {
+        padding: 16px;
+    }
+
+    .field-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================
+   ADDITIONAL MOBILE BREAKPOINTS
+   ============================================ */
+
+@media (max-width: 480px) {
+    .itinerary-shell {
+        gap: 15px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .section-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .section-tag {
+        font-size: 0.8rem;
+        padding: 4px 8px;
+    }
+
+    .pill {
+        font-size: 0.85rem;
+        padding: 6px 10px;
+    }
+
+    .field-grid {
+        gap: 15px;
+    }
+
+    .input-box,
+    .textarea-box {
+        padding: 10px 12px;
+        font-size: 0.95rem;
+    }
+
+    .label-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .pill-options {
+        gap: 8px;
+    }
+
+    .pill-option label {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+
+    .day-block {
+        padding: 12px;
+    }
+
+    .day-title {
+        font-size: 0.95rem;
+    }
+
+    .ghost-btn {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        min-height: 40px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .done-btn {
+        width: 100%;
+        min-width: auto;
+    }
+
+    .alert-box {
+        font-size: 0.9rem;
+        padding: 10px 12px;
+    }
+}

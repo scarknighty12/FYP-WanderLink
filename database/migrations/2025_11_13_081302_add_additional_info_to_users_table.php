@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->enum('userRole', ['User', 'Admin'])->default('User');
-            $table->enum('gender', ['Male', 'Female']);
-            $table->integer('age');
-            $table->varchar('biodata', 255);
+            $table->enum('gender', ['Male', 'Female'])->nullable();
+            $table->integer('age')->nullable();
+            $table->string('biodata', 255)->nullable();
             $table->string('profileImg', 255)->nullable();
         });
     }
@@ -26,7 +26,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['userRole', 'gender']);
+            $table->dropColumn(['userRole', 'gender', 'age', 'biodata', 'profileImg']);
         });
     }
 };

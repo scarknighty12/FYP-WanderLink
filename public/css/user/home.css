@@ -1,0 +1,722 @@
+/* Home Container */
+.home-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+/* Welcome Section */
+.welcome-section {
+    background: linear-gradient(135deg, #FFF8E7 0%, #FFE7B3 100%);
+    border: 2px solid #D6A646;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 16px rgba(214, 166, 70, 0.15);
+}
+
+.welcome-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.welcome-text {
+    flex: 1;
+}
+
+.welcome-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #3A2A00;
+}
+
+.welcome-subtitle {
+    margin: 0;
+    font-size: 1rem;
+    color: #8A6100;
+}
+
+/* Notification Bell in Welcome Section */
+.welcome-section .notification-container {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.welcome-section .notification-bell {
+    background: white;
+    border: 2px solid #D6A646;
+    border-radius: 12px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #3A2A00;
+    box-shadow: 0 2px 8px rgba(214, 166, 70, 0.2);
+}
+
+.welcome-section .notification-bell:hover {
+    background: #3A2A00;
+    border-color: #3A2A00;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(214, 166, 70, 0.3);
+}
+
+.welcome-section .notification-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #ef4444;
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.welcome-section .notification-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    background: white;
+    border: 1px solid #E8E8E8;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    z-index: 1000;
+    display: none;
+    overflow: hidden;
+}
+
+.welcome-section .notification-dropdown.active {
+    display: block;
+    animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Notification Dropdown Styles (scoped to welcome section) */
+.welcome-section .notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background: #FAFAFA;
+    border-bottom: 1px solid #E8E8E8;
+}
+
+.welcome-section .notification-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #3A2A00;
+}
+
+.welcome-section .mark-all-read-btn {
+    background: none;
+    border: none;
+    color: #8A6100;
+    font-weight: 500;
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background 0.15s ease;
+}
+
+.welcome-section .mark-all-read-btn:hover {
+    background: rgba(138, 97, 0, 0.08);
+}
+
+.welcome-section .notification-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.welcome-section .notification-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.welcome-section .notification-list::-webkit-scrollbar-track {
+    background: #f5f5f5;
+}
+
+.welcome-section .notification-list::-webkit-scrollbar-thumb {
+    background: #D6A646;
+    border-radius: 3px;
+}
+
+.welcome-section .notification-list::-webkit-scrollbar-thumb:hover {
+    background: #B8942C;
+}
+
+.welcome-section .notification-loading,
+.welcome-section .notification-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: #999;
+    font-size: 0.9rem;
+}
+
+.welcome-section .notification-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid #F0F0F0;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.welcome-section .notification-item:last-child {
+    border-bottom: none;
+}
+
+.welcome-section .notification-item:hover {
+    background: #FAFAFA;
+}
+
+.welcome-section .notification-item.unread {
+    background: #FFFEFA;
+    border-left: 3px solid #D6A646;
+}
+
+.welcome-section .notification-item.unread:hover {
+    background: #FAFAFA;
+}
+
+.welcome-section .notification-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.welcome-section .notification-icon.buddy {
+    background: #E3F2FD;
+}
+
+.welcome-section .notification-icon.trip {
+    background: #F3E5F5;
+}
+
+.welcome-section .notification-icon.reminder {
+    background: #FFF3E0;
+}
+
+.welcome-section .notification-icon.system {
+    background: #E8F5E9;
+}
+
+.welcome-section .notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.welcome-section .notification-message {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 4px;
+    line-height: 1.4;
+    font-size: 0.9rem;
+}
+
+.welcome-section .notification-time {
+    font-size: 0.75rem;
+    color: #999;
+}
+
+.welcome-section .notification-footer {
+    padding: 12px 16px;
+    background: #FAFAFA;
+    border-top: 1px solid #E8E8E8;
+    text-align: center;
+}
+
+.welcome-section .notification-footer a {
+    color: #8A6100;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.85rem;
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.15s ease;
+}
+
+.welcome-section .notification-footer a:hover {
+    background: rgba(138, 97, 0, 0.08);
+    text-decoration: none;
+}
+
+/* Gamification Grid */
+.gamification-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 1024px) {
+    .gamification-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Gamification Card */
+.gamification-card {
+    background: #fffaf0;
+    border: 2px solid #C9A24E;
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px rgba(201, 162, 78, 0.15);
+}
+
+/* Header */
+.gamification-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #C9A24E;
+}
+
+.header-icon {
+    font-size: 2.5rem;
+}
+
+.gamification-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #5f4b21;
+}
+
+.gamification-header p {
+    margin: 0.25rem 0 0 0;
+    color: #7a5206;
+    font-size: 0.9rem;
+}
+
+/* Leaderboard Items */
+.leaderboard-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 14px;
+    margin-bottom: 0.75rem;
+    border: 1px solid #e1c37e;
+}
+
+.leaderboard-item.top-1 {
+    background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+    border: 2px solid #FFD700;
+}
+
+.leaderboard-item.top-2 {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #C0C0C0;
+}
+
+.leaderboard-item.top-3 {
+    background: linear-gradient(135deg, #fff4e6 0%, #ffe4c4 100%);
+    border: 2px solid #CD7F32;
+}
+
+/* Rank Badge */
+.rank-badge {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.medal {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.medal.gold { background: #FFD700; color: #7a5206; }
+.medal.silver { background: #C0C0C0; color: #333; }
+.medal.bronze { background: #CD7F32; color: white; }
+
+.rank-number {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #C9A24E;
+}
+
+/* Avatar */
+.user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #C9A24E;
+    flex-shrink: 0;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #C9A24E 0%, #A67C00 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+/* User Details */
+.user-details {
+    flex: 1;
+}
+
+.user-details h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+    color: #5f4b21;
+}
+
+.user-stats {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.reviews-badge, .rating-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.reviews-badge { background: #fff4d4; color: #7a5206; }
+.rating-badge { background: #FFD700; color: #7a5206; }
+
+/* Destination Items */
+.destination-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #C9A24E;
+}
+
+.destination-name {
+    font-weight: 600;
+    color: #5f4b21;
+}
+
+.destination-count {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.count-badge {
+    background: linear-gradient(135deg, #C9A24E 0%, #A67C00 100%);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.count-label {
+    color: #7a5206;
+    font-size: 0.85rem;
+}
+
+/* User Rank Banner */
+.user-rank-banner {
+    background: linear-gradient(135deg, #C9A24E 0%, #A67C00 100%);
+    border-radius: 18px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(201, 162, 78, 0.3);
+}
+
+.user-rank-banner.no-rank {
+    background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+    border: 2px dashed #adb5bd;
+}
+
+.rank-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.rank-banner-icon {
+    font-size: 3rem;
+    flex-shrink: 0;
+}
+
+.rank-banner-text h3 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.user-rank-banner.no-rank .rank-banner-text h3 {
+    color: #495057;
+}
+
+.rank-banner-text p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.user-rank-banner.no-rank .rank-banner-text p {
+    color: #6c757d;
+}
+
+.btn-action {
+    margin-left: auto;
+    padding: 0.75rem 1.5rem;
+    background: white;
+    color: #C9A24E;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-block;
+}
+
+.btn-action:hover {
+    background: #5f4b21;
+    color: white;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #7a5206;
+}
+
+.empty-state p {
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .home-container {
+        padding: 1rem;
+    }
+
+    .welcome-section {
+        padding: 1.5rem;
+    }
+
+    .welcome-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .welcome-section .notification-container {
+        align-self: flex-end;
+    }
+
+    .welcome-title {
+        font-size: 1.5rem;
+    }
+
+    .welcome-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .welcome-section .notification-dropdown {
+        right: -8px;
+        width: 340px;
+    }
+
+    .rank-banner-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .btn-action {
+        margin: 0 auto;
+    }
+}
+
+/* ============================================
+   ADDITIONAL MOBILE BREAKPOINTS
+   ============================================ */
+
+@media (max-width: 480px) {
+    .home-container {
+        padding: 0.75rem;
+    }
+
+    .welcome-section {
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .welcome-section .notification-bell {
+        width: 42px;
+        height: 42px;
+    }
+
+    .welcome-section .notification-bell svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .welcome-section .notification-dropdown {
+        right: 0;
+        left: 0;
+        width: auto;
+        max-width: none;
+        border-radius: 0 0 12px 12px;
+    }
+
+    .welcome-section .notification-list {
+        max-height: 350px;
+    }
+
+    .welcome-title {
+        font-size: 1.25rem;
+    }
+
+    .welcome-subtitle {
+        font-size: 0.85rem;
+    }
+
+    .gamification-card {
+        padding: 1rem;
+    }
+
+    .gamification-header h2 {
+        font-size: 1.2rem;
+    }
+
+    .gamification-header p {
+        font-size: 0.8rem;
+    }
+
+    .header-icon {
+        font-size: 2rem;
+    }
+
+    .leaderboard-item {
+        padding: 0.75rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .rank-badge {
+        align-self: flex-start;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    .user-details h3 {
+        font-size: 1rem;
+    }
+
+    .reviews-badge,
+    .rating-badge {
+        font-size: 0.75rem;
+        padding: 0.2rem 0.5rem;
+    }
+
+    .destination-item {
+        padding: 0.75rem;
+    }
+
+    .destination-name {
+        font-size: 0.95rem;
+    }
+
+    .count-badge {
+        font-size: 0.8rem;
+        padding: 0.2rem 0.6rem;
+    }
+
+    .count-label {
+        font-size: 0.8rem;
+    }
+
+    .user-rank-banner {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .rank-banner-icon {
+        font-size: 2rem;
+    }
+
+    .rank-banner-text h3 {
+        font-size: 1.2rem;
+    }
+
+    .rank-banner-text p {
+        font-size: 0.85rem;
+    }
+
+    .btn-action {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+        width: 100%;
+        text-align: center;
+        margin-top: 0.5rem;
+    }
+}

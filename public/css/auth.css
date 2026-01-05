@@ -41,14 +41,20 @@ body {
 }
 
 /* Labels + Inputs */
-label {
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
     text-align: left;
-    display: block;
-    font-weight: 600;
-    margin: 10px 0 5px;
 }
 
-input {
+.form-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.auth-form input:not([type="checkbox"]) {
     width: 100%;
     padding: 12px;
     border-radius: 12px;
@@ -58,9 +64,46 @@ input {
     transition: 0.3s ease;
 }
 
-input:focus {
+.auth-form input:not([type="checkbox"]):focus {
     border-color: #E0A800;
     box-shadow: 0 0 5px rgba(224, 168, 0, 0.3);
+}
+
+.auth-form input[type="checkbox"] {
+    width: auto;
+    height: auto;
+}
+
+.input-group {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.toggle-password {
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 2px solid #C4932F;
+    background: #fff;
+    font-weight: 600;
+    color: #C4932F;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.toggle-password:hover {
+    background: #FFE8B9;
+}
+
+.remember-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.remember-row label {
+    margin: 0;
 }
 
 /* Buttons */

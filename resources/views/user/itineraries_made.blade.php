@@ -6,32 +6,64 @@
     List of itineraries made by : {{ $username }}
 </h2>
 
+@if(session('success'))
+    <div class="alert-banner" style="background: #e7f6e7; color: #1a7f37; border-color: #6ac085;">
+        {{ session('success') }}
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert-banner" style="background: #fde8e8; color: #b42318; border-color: #f0b3ae;">
+        {{ session('error') }}
+    </div>
+@endif
+
 <div class="itinerary-grid">
+    @forelse($itineraries as $itinerary)
+        <div class="itinerary-card">
+            @if($itinerary->thumbnail)
+                <div class="trip-thumbnail">
+                    <img src="{{ asset('storage/' . $itinerary->thumbnail) }}" alt="{{ $itinerary->trip_name }} thumbnail">
+                </div>
+            @endif
+            <h3>{{ $itinerary->trip_name }}</h3>
+            <p class="sub-info">
+                {{ $itinerary->departure_date->format('d M Y') }}
+                &nbsp;&nbsp;&nbsp; · &nbsp;&nbsp;&nbsp;
+                {{ $itinerary->days->count() }} Days
+            </p>
 
-    <!-- Card 1 -->
-    <div class="itinerary-card">
-        <h3>A Fun Weekend at Thailand</h3>
-        <p class="sub-info">23 Sept 2025 &nbsp;&nbsp;&nbsp; · &nbsp;&nbsp;&nbsp; 3 Days</p>
+            @if($itinerary->trip_description)
+                <p class="desc">{{ $itinerary->trip_description }}</p>
+            @endif
 
-        <p class="desc">
-            Looking for: Women Only, especially those travelling for the first time.
-        </p>
+            @if($itinerary->open_for && count($itinerary->open_for) > 0)
+                <p class="desc">
+                    Looking for: {{ implode(', ', $itinerary->open_for) }}
+                </p>
+            @endif
 
-        <button class="connect-btn">Join Trip</button>
-    </div>
-
-    <!-- Card 2 -->
-    <div class="itinerary-card">
-        <h3>Exploring Seoul</h3>
-        <p class="sub-info">11 Nov 2025 &nbsp;&nbsp;&nbsp; · &nbsp;&nbsp;&nbsp; 5 Days</p>
-
-        <p class="desc">
-            For adventurers seeking exciting experiences in South Korea!
-        </p>
-
-        <button class="connect-btn">Join Trip</button>
-    </div>
-
+            @if($authUser)
+                @if($itinerary->user_id === $authUser->id)
+                    <button class="connect-btn" disabled style="opacity: 0.6; cursor: not-allowed;">Your Trip</button>
+                @elseif($authUser->joinedTrips()->where('itinerary_id', $itinerary->id)->exists())
+                    <form method="POST" action="{{ route('leave.trip', $itinerary) }}">
+                        @csrf
+                        <button type="submit" class="connect-btn" style="background: #b42318;">Leave Trip</button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('join.trip', $itinerary) }}">
+                        @csrf
+                        <button type="submit" class="connect-btn">Join Trip</button>
+                    </form>
+                @endif
+            @else
+                <a href="{{ route('login') }}" class="connect-btn">Login to Join</a>
+            @endif
+        </div>
+    @empty
+        <p class="no-itineraries">No itineraries created yet.</p>
+    @endforelse
 </div>
 
 @endsection

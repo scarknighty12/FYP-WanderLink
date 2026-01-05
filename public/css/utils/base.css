@@ -303,6 +303,30 @@
     max-width: 850px;
 }
 
+.trip-thumbnail-link {
+    display: block;
+    text-decoration: none;
+}
+
+.trip-thumbnail {
+    width: 100%;
+    height: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    transition: transform 0.2s ease;
+}
+
+.trip-thumbnail-link:hover .trip-thumbnail {
+    transform: scale(1.02);
+}
+
+.trip-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .trip-title {
     font-size: 1.4rem;
     font-weight: 700;
@@ -854,4 +878,286 @@
     .avatar {
         margin-bottom: 10px;
     }
+}
+
+/* ============================================
+   MOBILE RESPONSIVE - BASE LAYOUT
+   ============================================ */
+
+/* Tablet Breakpoint */
+@media (max-width: 1024px) {
+    .main-content {
+        padding: 25px;
+    }
+
+    .page-title,
+    .welcome-title {
+        font-size: 1.75rem;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+    }
+
+    .itinerary-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+}
+
+/* Mobile Breakpoint */
+@media (max-width: 768px) {
+    /* Remove sidebar margin on mobile */
+    .main-content {
+        margin-left: 0;
+        padding: 20px 15px;
+        padding-top: 70px;
+    }
+
+    .sidebar.collapsed ~ .main-content {
+        margin-left: 0;
+    }
+
+    .content-area {
+        max-width: 100%;
+    }
+
+    /* Typography scaling */
+    .page-title,
+    .welcome-title {
+        font-size: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.15rem;
+        margin-top: 20px;
+    }
+
+    /* Card adjustments */
+    .card,
+    .match-card {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .avatar {
+        width: 60px;
+        height: 60px;
+    }
+
+    /* Search box */
+    .search-box {
+        height: 48px;
+        padding: 0 12px;
+    }
+
+    .search-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* Buttons */
+    .connect-btn,
+    .create-itinerary-btn {
+        padding: 10px 16px;
+        font-size: 0.95rem;
+    }
+
+    /* Filter dropdown */
+    .filter-select {
+        width: 100%;
+        padding: 10px 14px;
+    }
+
+    /* Itinerary grid - single column */
+    .itinerary-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .itinerary-card {
+        padding: 18px;
+    }
+
+    /* Option buttons */
+    .option-grid {
+        gap: 10px;
+    }
+
+    .option-btn {
+        padding: 10px 16px;
+        font-size: 0.9rem;
+    }
+
+    /* Input fields */
+    .input-box {
+        padding: 10px 14px;
+        font-size: 1rem;
+    }
+
+    .textarea-box {
+        padding: 12px 14px;
+        height: 120px;
+    }
+
+    /* SOS Button */
+    .sos-button {
+        width: 180px;
+        height: 180px;
+        font-size: 2rem;
+    }
+
+    /* Chat bubbles */
+    .chat-bubble {
+        max-width: 85%;
+        padding: 12px 14px;
+        font-size: 0.95rem;
+    }
+
+    /* Message input */
+    .message-box {
+        height: 100px;
+        padding: 12px;
+    }
+
+    .send-icon-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    /* Blog card */
+    .blog-card {
+        padding: 20px;
+    }
+
+    .blog-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    /* Floating button */
+    .add-post-btn {
+        width: 52px;
+        height: 52px;
+        bottom: 20px;
+        right: 20px;
+    }
+
+    /* Blog create grid */
+    .blog-create-grid {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .upload-box {
+        width: 120px;
+        height: 120px;
+    }
+}
+
+/* Small Phone Breakpoint */
+@media (max-width: 480px) {
+    .main-content {
+        padding: 15px 12px;
+        padding-top: 65px;
+    }
+
+    .page-title,
+    .welcome-title {
+        font-size: 1.3rem;
+    }
+
+    .section-title {
+        font-size: 1.05rem;
+    }
+
+    /* Card adjustments */
+    .card,
+    .match-card {
+        padding: 12px;
+    }
+
+    .avatar {
+        width: 50px;
+        height: 50px;
+    }
+
+    /* Trip thumbnail */
+    .trip-thumbnail {
+        height: 160px;
+    }
+
+    .trip-title {
+        font-size: 1.2rem;
+    }
+
+    /* Touch-friendly buttons (min 44px height) */
+    .connect-btn,
+    .trip-status-btn,
+    .create-itinerary-btn,
+    .option-btn,
+    .add-more-btn,
+    .done-btn,
+    .cat-btn,
+    .save-contact-btn {
+        min-height: 44px;
+        padding: 12px 16px;
+    }
+
+    /* SOS button for small screens */
+    .sos-button {
+        width: 150px;
+        height: 150px;
+        font-size: 1.8rem;
+    }
+
+    /* Category buttons */
+    .category-buttons {
+        gap: 10px;
+    }
+
+    .cat-btn {
+        flex: 1;
+        min-width: 100px;
+        text-align: center;
+    }
+
+    /* Message input */
+    .message-input-wrapper {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .message-box {
+        width: 100%;
+        height: 90px;
+    }
+
+    .send-icon-btn {
+        width: 100%;
+        height: 48px;
+        border-radius: 12px;
+    }
+
+    /* Blog footer */
+    .blog-footer {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+}
+
+/* Image responsiveness - All breakpoints */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.trip-thumbnail img,
+.avatar img,
+.blog-avatar img,
+.comment-avatar img {
+    max-width: 100%;
+    height: auto;
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\User;
 
 class FakeLoginController extends Controller
 {
@@ -14,34 +15,36 @@ class FakeLoginController extends Controller
     // Hardcoded login for now
     public function login(Request $request)
     {
-        $username = $request->username;
-        $password = $request->password;
+        $request->validate([
+            'username' => 'required|string',
+            'password' => 'required|string',
+        ]);
 
-        // Hardcoded sample users
-        $users = [
-            [
-                'username' => 'admin',
-                'email' => 'admin@wanderlink.com',
-                'password' => '123456',
-                'role' => 'admin'
-            ],
-            [
-                'username' => 'ethan',
-                'email' => 'ethan@gmail.com',
-                'password' => 'password',
-                'role' => 'user'
-            ]
-        ];
+        $user = User::where('username', $request->username)
+                    ->orWhere('email', $request->username)
+                    ->first();
 
-        foreach ($users as $user) {
-            if (($username === $user['username'] || $username === $user['email']) &&
-                $password === $user['password']) {
-
-                return redirect('/dashboard')
-                    ->with('success', 'Login successful! Welcome ' . $user['username']);
-            }
+        if ($user && password_verify($request->password, $user->password)) {
+            return redirect('/dashboard')->with('success', 'Login successful! Welcome ' . $user->username);
         }
 
         return back()->with('error', 'Invalid username or password.');
+    }
+
+    public function register(Request $request)
+    {
+        $request->validate([
+            'username' => 'required|string|unique:users',
+            'email' => 'required|string|email|unique:users',
+            'password' => 'required|string|min:6|confirmed',
+        ]);
+
+        $user = User::create([
+            'username' => $request->username,
+            'email' => $request->email,
+            'password' => bcrypt($request->password),
+        ]);
+
+        return redirect('/login')->with('success', 'Registration successful! Please log in.');
     }
 }
