@@ -60,7 +60,7 @@
 
         <a href="{{ route('admin.account.settings') }}" class="menu-item {{ request()->routeIs('admin.account.settings') ? 'active' : '' }}">
             <img src="{{ asset('images/icons/settings.svg') }}" class="menu-icon">
-            <span>Account Settings</span>
+            <span>User Profile</span>
         </a>
 
         <a href="{{ route('logout') }}" class="menu-item logout-item" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

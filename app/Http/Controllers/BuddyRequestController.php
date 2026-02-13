@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\BuddyRequest;
 use App\Models\User;
+use App\Notifications\BuddyRequestReceived;
+use App\Notifications\BuddyRequestResponded;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,17 +17,41 @@ class BuddyRequestController extends Controller
 
         $incoming = BuddyRequest::with('sender')
             ->where('receiver_id', $user->id)
+            ->where('status', '!=', 'approved')
             ->latest()
             ->get();
 
         $outgoing = BuddyRequest::with('receiver')
             ->where('sender_id', $user->id)
+            ->where('status', '!=', 'approved')
             ->latest()
             ->get();
 
         return view('user.buddy_requests', [
             'incoming' => $incoming,
             'outgoing' => $outgoing,
+        ]);
+    }
+
+    public function friends()
+    {
+        $user = Auth::user();
+
+        // Get approved requests where user is sender or receiver
+        $friendRequests = BuddyRequest::with(['sender', 'receiver'])
+            ->where('status', 'approved')
+            ->where(function ($query) use ($user) {
+                $query->where('sender_id', $user->id)
+                    ->orWhere('receiver_id', $user->id);
+            })
+            ->get();
+
+        $friends = $friendRequests->map(function ($request) use ($user) {
+            return $request->sender_id === $user->id ? $request->receiver : $request->sender;
+        });
+
+        return view('user.friends', [
+            'friends' => $friends,
         ]);
     }
 
@@ -56,11 +82,13 @@ class BuddyRequestController extends Controller
             return back()->with('status', $direction . " {$existing->status} request.");
         }
 
-        BuddyRequest::create([
+        $buddyRequest = BuddyRequest::create([
             'sender_id' => $user->id,
             'receiver_id' => $receiver->id,
             'status' => 'pending',
         ]);
+
+        $receiver->notify(new BuddyRequestReceived($buddyRequest));
 
         return back()->with('status', 'Request sent.');
     }
@@ -78,6 +106,10 @@ class BuddyRequestController extends Controller
         ]);
 
         $buddyRequest->update(['status' => $validated['status']]);
+
+        $buddyRequest->sender->notify(
+            new BuddyRequestResponded($buddyRequest, $validated['status'])
+        );
 
         return back()->with('status', 'Request ' . $validated['status'] . '.');
     }

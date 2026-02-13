@@ -15,7 +15,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
+     * Mass assignable attributes.
      *
      * @var list<string>
      */
@@ -136,5 +136,23 @@ class User extends Authenticatable
         return Message::between($this->id, $userId)
             ->latest()
             ->first();
+    }
+
+    public function buddyRequestsSent(): HasMany
+    {
+        return $this->hasMany(BuddyRequest::class, 'sender_id');
+    }
+
+    public function buddyRequestsReceived(): HasMany
+    {
+        return $this->hasMany(BuddyRequest::class, 'receiver_id');
+    }
+
+    public function friends()
+    {
+        $sent = $this->buddyRequestsSent()->where('status', 'approved')->pluck('receiver_id');
+        $received = $this->buddyRequestsReceived()->where('status', 'approved')->pluck('sender_id');
+        
+        return User::whereIn('id', $sent->concat($received))->get();
     }
 }

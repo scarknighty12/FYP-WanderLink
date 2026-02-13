@@ -75,7 +75,7 @@ body {
 }
 
 .main-title span {
-    color: #F4B400; /* warm golden yellow */
+    color: #fbd15b; /* warm golden */
 }
 
 .tagline {
@@ -106,27 +106,28 @@ body {
 }
 
 .register-btn {
-    background: #F4B400;
+    background: #fbd15b;
     color: white;
     border: none;
-    box-shadow: 0 4px 12px rgba(244, 180, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(251, 209, 91, 0.3);
 }
 
 .register-btn:hover {
-    background: #E0A800;
+    background: #e5c144;
     transform: translateY(-3px);
 }
 
 .login-btn {
     background: white;
-    color: #F4B400;
-    border: 2px solid #F4B400;
+    color: #fbd15b;
+    border: 2px solid #fbd15b;
 }
 
 .login-btn:hover {
-    background: #F4B400;
+    background: #fbd15b;
     color: white;
     transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(251, 209, 91, 0.3);
 }
 
 /* ---------- About Section ---------- */
@@ -139,7 +140,7 @@ body {
 }
 
 .about h2 {
-    color: #E0A800;
+    color: #fbd15b;
     font-size: 1.8rem;
     margin-bottom: 1rem;
 }
@@ -166,7 +167,7 @@ body {
     width: 250px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05);
     transition: all 0.3s ease-in-out;
-    border-top: 4px solid #F4B400;
+    border-top: 4px solid #fbd15b;
 }
 
 .feature-card:hover {
@@ -175,7 +176,7 @@ body {
 }
 
 .feature-card h3 {
-    color: #B87E00;
+    color: #e5c144;
     margin-bottom: 0.8rem;
 }
 

@@ -22,9 +22,9 @@
     <?php
         $duration = $trip->departure_date->diffInDays($trip->end_date) + 1;
     ?>
-    <div class="trip-card">
+    <div class="trip-card" style="cursor: pointer;" onclick="window.location.href='{{ route('trips.show', $trip) }}'">
         @if($trip->thumbnail)
-            <a  class="trip-thumbnail-link">
+            <a  class="trip-thumbnail-link" href="{{ route('trips.show', $trip) }}">
                 <div class="trip-thumbnail">
                     <img src="{{ asset('storage/' . $trip->thumbnail) }}" alt="{{ $trip->trip_name }} thumbnail">
                 </div>
@@ -43,7 +43,12 @@
 
         @if($trip->open_for && count($trip->open_for) > 0)
             <p class="trip-desc">
-                Looking for: {{ implode(', ', $trip->open_for) }}
+                Looking for: {{ implode(', ', array_map(fn($key) => match($key) {
+                    'women_only' => 'Women only',
+                    'adults_only' => '18 and above travellers',
+                    'budget_travellers' => 'Low budget travellers',
+                    default => $key
+                }, $trip->open_for)) }}
             </p>
         @endif
 
@@ -55,8 +60,17 @@
             <button class="trip-status-btn">Ongoing trip</button>
         @endif
 
-        <div style="margin-top: 12px;">
-            <a href="{{ route('itineraries.edit', $trip) }}" class="trip-status-btn" style="background: #C4932F; text-decoration: none; display: inline-block;">Edit Trip</a>
+        <div style="margin-top: 12px;" onclick="event.stopPropagation()">
+            <a href="{{ route('itineraries.edit', $trip) }}" class="trip-status-btn" style="background: #fbd15b; text-decoration: none; display: inline-block;">Edit Trip</a>
+            <form method="POST" action="{{ route('itineraries.complete', $trip) }}" style="display: inline-block; margin-left: 8px;" onsubmit="return confirm('Mark this trip as completed?');">
+                @csrf
+                <button type="submit" class="trip-status-btn" style="background: #10b981;">Complete Trip</button>
+            </form>
+            <form method="POST" action="{{ route('itineraries.destroy', $trip) }}" style="display: inline-block; margin-left: 8px;" onsubmit="return confirm('Delete this itinerary? This cannot be undone.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="trip-status-btn" style="background: #ef4444;">Delete</button>
+            </form>
         </div>
     </div>
 @empty
@@ -69,9 +83,9 @@
     <?php
         $duration = $trip->departure_date->diffInDays($trip->end_date) + 1;
     ?>
-    <div class="trip-card">
+    <div class="trip-card" style="cursor: pointer;" onclick="window.location.href='{{ route('trips.show', $trip) }}'">
         @if($trip->thumbnail)
-            <a  class="trip-thumbnail-link">
+            <a  class="trip-thumbnail-link" href="{{ route('trips.show', $trip) }}">
                 <div class="trip-thumbnail">
                     <img src="{{ asset('storage/' . $trip->thumbnail) }}" alt="{{ $trip->trip_name }} thumbnail">
                 </div>
@@ -91,15 +105,20 @@
 
         @if($trip->open_for && count($trip->open_for) > 0)
             <p class="trip-desc">
-                Looking for: {{ implode(', ', $trip->open_for) }}
+                Looking for: {{ implode(', ', array_map(fn($key) => match($key) {
+                    'women_only' => 'Women only',
+                    'adults_only' => '18 and above travellers',
+                    'budget_travellers' => 'Low budget travellers',
+                    default => $key
+                }, $trip->open_for)) }}
             </p>
         @endif
 
-        <div style="margin-top: 12px; display: flex; gap: 8px;">
-            <a href="{{ route('expense.breakdown', $trip) }}" class="trip-status-btn" style="background: #C4932F; text-decoration: none; display: inline-block;">Expense Splitter</a>
+        <div style="margin-top: 12px; display: flex; gap: 8px;" onclick="event.stopPropagation()">
+            <a href="{{ route('expense.breakdown', $trip) }}" class="trip-status-btn" style="background: #fbd15b; text-decoration: none; display: inline-block;">Expense Splitter</a>
             <form method="POST" action="{{ route('leave.trip', $trip) }}" style="margin: 0;">
                 @csrf
-                <button type="submit" class="trip-status-btn" style="background: #b42318;">Leave Trip</button>
+                <button type="submit" class="trip-status-btn" style="background: #ef4444;">Leave Trip</button>
             </form>
         </div>
     </div>
@@ -113,9 +132,9 @@
     <?php
         $duration = $trip->departure_date->diffInDays($trip->end_date) + 1;
     ?>
-    <div class="trip-card">
+    <div class="trip-card" style="cursor: pointer;" onclick="window.location.href='{{ route('trips.show', $trip) }}'">
         @if($trip->thumbnail)
-            <a class="trip-thumbnail-link">
+            <a class="trip-thumbnail-link" href="{{ route('trips.show', $trip) }}">
                 <div class="trip-thumbnail">
                     <img src="{{ asset('storage/' . $trip->thumbnail) }}" alt="{{ $trip->trip_name }} thumbnail">
                 </div>
@@ -154,11 +173,13 @@
                         </div>
                         <div style="display: flex; gap: 8px;">
                             @if($hasReviewed)
-                                <span class="trip-status-btn" style="background: #6ac085; cursor: default;">Reviewed</span>
+                                <span class="trip-status-btn" style="background: #10b981; cursor: default;">Reviewed</span>
+                            @elseif($trip->is_completed)
+                                <a href="{{ route('review.create', [$trip, $buddy]) }}" class="trip-status-btn" style="background: #fbd15b; text-decoration: none; display: inline-block;">Rate</a>
                             @else
-                                <a href="{{ route('review.create', [$trip, $buddy]) }}" class="trip-status-btn" style="background: #C4932F; text-decoration: none; display: inline-block;">Rate</a>
+                                <span class="trip-status-btn" style="background: #ccc; cursor: default; color: #666;">Rate available after trip ends</span>
                             @endif
-                            <a href="{{ route('report.create', $buddy) }}?itinerary={{ $trip->id }}" class="trip-status-btn" style="background: #b42318; text-decoration: none; display: inline-block;">Report</a>
+                            <a href="{{ route('report.create', $buddy) }}?itinerary={{ $trip->id }}" class="trip-status-btn" style="background: #ef4444; text-decoration: none; display: inline-block;">Report</a>
                         </div>
                     </div>
                 @endforeach
@@ -166,6 +187,15 @@
         @else
             <p class="trip-desc" style="color: #888;">No one joined this trip.</p>
         @endif
+
+        <div style="margin-top: 12px; display: flex; gap: 8px;" onclick="event.stopPropagation()">
+            <a href="{{ route('expense.breakdown', $trip) }}" class="trip-status-btn" style="background: #fbd15b; text-decoration: none; display: inline-block;">Expense Splitter</a>
+            <form method="POST" action="{{ route('itineraries.destroy', $trip) }}" style="margin: 0;" onsubmit="return confirm('Delete this completed itinerary? This cannot be undone.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="trip-status-btn" style="background: #ef4444;">Delete Trip</button>
+            </form>
+        </div>
     </div>
 @empty
 
@@ -175,9 +205,9 @@
     <?php
         $duration = $trip->departure_date->diffInDays($trip->end_date) + 1;
     ?>
-    <div class="trip-card">
+    <div class="trip-card" style="cursor: pointer;" onclick="window.location.href='{{ route('trips.show', $trip) }}'">
         @if($trip->thumbnail)
-            <a class="trip-thumbnail-link">
+            <a class="trip-thumbnail-link" href="{{ route('trips.show', $trip) }}">
                 <div class="trip-thumbnail">
                     <img src="{{ asset('storage/' . $trip->thumbnail) }}" alt="{{ $trip->trip_name }} thumbnail">
                 </div>
@@ -214,11 +244,13 @@
             </div>
             <div style="display: flex; gap: 8px;">
                 @if($hasReviewed)
-                    <span class="trip-status-btn" style="background: #6ac085; cursor: default;">Reviewed</span>
+                    <span class="trip-status-btn" style="background: #10b981; cursor: default;">Reviewed</span>
+                @elseif($trip->is_completed)
+                    <a href="{{ route('review.create', [$trip, $organizer]) }}" class="trip-status-btn" style="background: #fbd15b; text-decoration: none; display: inline-block;">Rate</a>
                 @else
-                    <a href="{{ route('review.create', [$trip, $organizer]) }}" class="trip-status-btn" style="background: #C4932F; text-decoration: none; display: inline-block;">Rate</a>
+                    <span class="trip-status-btn" style="background: #ccc; cursor: default; color: #666;">Rate available after trip ends</span>
                 @endif
-                <a href="{{ route('report.create', $organizer) }}?itinerary={{ $trip->id }}" class="trip-status-btn" style="background: #b42318; text-decoration: none; display: inline-block;">Report</a>
+                <a href="{{ route('report.create', $organizer) }}?itinerary={{ $trip->id }}" class="trip-status-btn" style="background: #ef4444; text-decoration: none; display: inline-block;">Report</a>
             </div>
         </div>
 
@@ -244,11 +276,13 @@
                             </div>
                             <div style="display: flex; gap: 8px;">
                                 @if($hasReviewed)
-                                    <span class="trip-status-btn" style="background: #6ac085; cursor: default;">Reviewed</span>
+                                    <span class="trip-status-btn" style="background: #10b981; cursor: default;">Reviewed</span>
+                                @elseif($trip->is_completed)
+                                    <a href="{{ route('review.create', [$trip, $buddy]) }}" class="trip-status-btn" style="background: #fbd15b; text-decoration: none; display: inline-block;">Rate</a>
                                 @else
-                                    <a href="{{ route('review.create', [$trip, $buddy]) }}" class="trip-status-btn" style="background: #C4932F; text-decoration: none; display: inline-block;">Rate</a>
+                                    <span class="trip-status-btn" style="background: #ccc; cursor: default; color: #666;">Rate available after trip ends</span>
                                 @endif
-                                <a href="{{ route('report.create', $buddy) }}?itinerary={{ $trip->id }}" class="trip-status-btn" style="background: #b42318; text-decoration: none; display: inline-block;">Report</a>
+                                <a href="{{ route('report.create', $buddy) }}?itinerary={{ $trip->id }}" class="trip-status-btn" style="background: #ef4444; text-decoration: none; display: inline-block;">Report</a>
                             </div>
                         </div>
                     @endif
@@ -256,8 +290,8 @@
             </div>
         @endif
 
-        <div style="margin-top: 12px;">
-            <a href="{{ route('expense.breakdown', $trip) }}" class="trip-status-btn" style="background: #C4932F; text-decoration: none; display: inline-block;">Expense Splitter</a>
+        <div style="margin-top: 12px;" onclick="event.stopPropagation()">
+            <a href="{{ route('expense.breakdown', $trip) }}" class="trip-status-btn" style="background: #fbd15b; text-decoration: none; display: inline-block;">Expense Splitter</a>
         </div>
     </div>
 @empty

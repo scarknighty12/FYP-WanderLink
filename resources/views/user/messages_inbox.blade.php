@@ -34,11 +34,23 @@
             <div class="conversation-content">
                 <div class="conversation-header-row">
                     <h3 class="conversation-name">{{ $conversation->user->userName }}</h3>
-                    <span class="conversation-time">
-                        @if($conversation->last_message)
-                            {{ $conversation->last_message->created_at->diffForHumans() }}
-                        @endif
-                    </span>
+                    <div class="conversation-actions">
+                        <span class="conversation-time">
+                            @if($conversation->last_message)
+                                {{ $conversation->last_message->created_at->diffForHumans() }}
+                            @endif
+                        </span>
+                        <button class="delete-conversation-btn" 
+                                onclick="deleteConversation(event, {{ $conversation->user->id }})"
+                                title="Delete conversation">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
                 <p class="conversation-preview">
                     @if($conversation->last_message)
@@ -158,6 +170,45 @@ document.getElementById('newChatModal')?.addEventListener('click', function(e) {
         closeNewChatModal();
     }
 });
+
+// Delete conversation function
+async function deleteConversation(event, userId) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!confirm('Are you sure you want to delete this conversation? This action cannot be undone.')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/messages/${userId}/conversation`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            // Remove the conversation card from the UI
+            const card = event.target.closest('.conversation-card');
+            if (card) {
+                card.remove();
+            }
+            
+            // Check if there are any conversations left
+            const container = document.querySelector('.messages-container');
+            if (container && container.querySelectorAll('.conversation-card').length === 0) {
+                location.reload();
+            }
+        } else {
+            alert('Failed to delete conversation. Please try again.');
+        }
+    } catch (error) {
+        console.error('Error deleting conversation:', error);
+        alert('An error occurred while deleting the conversation.');
+    }
+}
 </script>
 
 <style>
@@ -278,6 +329,12 @@ document.getElementById('newChatModal')?.addEventListener('click', function(e) {
     margin-bottom: 0.25rem;
 }
 
+.conversation-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
 .conversation-name {
     font-size: 1.125rem;
     font-weight: 700;
@@ -289,7 +346,28 @@ document.getElementById('newChatModal')?.addEventListener('click', function(e) {
     font-size: 0.8125rem;
     color: #9CA3AF;
     flex-shrink: 0;
-    margin-left: 0.75rem;
+    min-width: max-content;
+}
+
+.delete-conversation-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: #9CA3AF;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.delete-conversation-btn:hover {
+    background: #FEE2E2;
+    color: #EF4444;
 }
 
 .conversation-preview {

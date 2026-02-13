@@ -23,12 +23,14 @@ class Itinerary extends Model
         'travel_style',
         'rules',
         'thumbnail',
+        'is_completed',
     ];
 
     protected $casts = [
         'departure_date' => 'date',
         'end_date' => 'date',
         'open_for' => 'array',
+        'is_completed' => 'boolean',
     ];
 
     public function user(): BelongsTo

@@ -3,7 +3,11 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
     <style>
-        body { display: block; height: auto; }
+        body {
+            display: block;
+            height: auto;
+        }
+
         .content-area {
             min-height: calc(100vh - 60px);
             display: flex;
@@ -11,6 +15,7 @@
             justify-content: center;
             padding: 2rem;
         }
+
         .back-link {
             display: inline-block;
             margin-bottom: 1rem;
@@ -18,8 +23,49 @@
             text-decoration: none;
             font-weight: 500;
         }
+
         .back-link:hover {
             text-decoration: underline;
+        }
+
+        /* ---------- Dropdown styling (relationship only) ---------- */
+        .relationship-field {
+            position: relative;
+        }
+
+        .relationship-field select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 2px solid #C4932F;
+            background-color: #fffdf5;
+            font-size: 1rem;
+            color: #3A2A00;
+            font-weight: 500;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .relationship-field select:focus {
+            outline: none;
+            border-color: #a37829;
+            box-shadow: 0 0 0 2px rgba(196, 147, 47, 0.2);
+        }
+
+        .relationship-field select option {
+            color: #3A2A00;
+            background: #fff;
+        }
+
+        .relationship-field::after {
+            content: "▾";
+            position: absolute;
+            right: 14px;
+            top: 70%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #C4932F;
+            font-size: 2rem;
         }
     </style>
 @endpush
@@ -27,15 +73,21 @@
 @section('content')
 <div class="content-area">
     <div class="auth-container fade-in">
-        <a href="{{ route('emergency.contacts.index') }}" class="back-link">← Back to Contacts</a>
+        <a href="{{ route('emergency.contacts.index') }}" class="back-link">
+            ← Back to Contacts
+        </a>
+
         <h1 class="auth-title">
             {{ $contact ? 'Edit Emergency Contact' : 'Add Emergency Contact' }}
         </h1>
 
         @if ($errors->any())
-            <div class="errors" style="background: #f8d7da; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <div class="errors"
+                 style="background: #f8d7da; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
                 @foreach ($errors->all() as $error)
-                    <p style="color: #721c24; margin: 0.25rem 0;">{{ $error }}</p>
+                    <p style="color: #721c24; margin: 0.25rem 0;">
+                        {{ $error }}
+                    </p>
                 @endforeach
             </div>
         @endif
@@ -44,7 +96,7 @@
               method="POST"
               class="auth-form">
             @csrf
-            @if($contact)
+            @if ($contact)
                 @method('PATCH')
             @endif
 
@@ -78,13 +130,15 @@
                        placeholder="e.g., contact@example.com">
             </div>
 
-            <div class="form-field">
+            <div class="form-field relationship-field">
                 <label for="relationship">Relationship</label>
-                <select id="relationship" name="relationship" required>
+                <select id="relationship"
+                        name="relationship"
+                        required>
                     <option value="">Select relationship</option>
-                    @foreach($relationships as $relationship)
+                    @foreach ($relationships as $relationship)
                         <option value="{{ $relationship }}"
-                                {{ old('relationship', $contact?->relationship) === $relationship ? 'selected' : '' }}>
+                            {{ old('relationship', $contact?->relationship) === $relationship ? 'selected' : '' }}>
                             {{ $relationship }}
                         </option>
                     @endforeach

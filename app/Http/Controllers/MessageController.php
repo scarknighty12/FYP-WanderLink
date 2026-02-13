@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Message;
 use App\Models\User;
+use App\Notifications\NewMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -124,6 +125,8 @@ class MessageController extends Controller
 
         $message->load('sender', 'receiver');
 
+        $message->receiver->notify(new NewMessage($message));
+
         return response()->json([
             'success' => true,
             'message' => [
@@ -224,5 +227,24 @@ class MessageController extends Controller
         $message->delete();
 
         return response()->json(['success' => true]);
+    }
+
+    /**
+     * Delete entire conversation with a user.
+     */
+    public function deleteConversation($userId)
+    {
+        $user = Auth::user();
+
+        // Verify the user exists
+        User::findOrFail($userId);
+
+        // Delete all messages in the conversation
+        Message::where(function ($query) use ($user, $userId) {
+            $query->where('sender_id', $user->id)->where('receiver_id', $userId)
+                  ->orWhere('sender_id', $userId)->where('receiver_id', $user->id);
+        })->delete();
+
+        return response()->json(['success' => true, 'message' => 'Conversation deleted successfully']);
     }
 }

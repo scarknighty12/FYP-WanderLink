@@ -32,7 +32,7 @@ class UserReviewController extends Controller
             return back()->with('error', 'This user was not part of this trip.');
         }
 
-        if ($trip->end_date->isFuture()) {
+        if (!$trip->is_completed) {
             return back()->with('error', 'You can only review users after the trip has ended.');
         }
 
@@ -81,7 +81,7 @@ class UserReviewController extends Controller
             return back()->with('error', 'This user was not part of this trip.');
         }
 
-        if ($itinerary->end_date->isFuture()) {
+        if (!$itinerary->is_completed) {
             return back()->with('error', 'You can only review users after the trip has ended.');
         }
 

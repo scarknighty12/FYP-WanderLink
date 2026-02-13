@@ -147,14 +147,27 @@ class CommunityController extends Controller
 
     public function storeReport(Request $request, $postId)
     {
-        $request->validate([
+        $validator = \Validator::make($request->all(), [
             'reason' => 'required|in:inappropriate_content,spam,misinformation,harassment,copyright_violation,other',
             'description' => 'nullable|string|max:2000',
         ]);
 
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Validation failed',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+            return back()->withErrors($validator)->withInput();
+        }
+
         $post = BlogPost::findOrFail($postId);
 
         if ($post->author_id === auth()->id()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'You cannot report your own blog post.'], 403);
+            }
             return back()->with('error', 'You cannot report your own blog post.');
         }
 
@@ -164,6 +177,9 @@ class CommunityController extends Controller
             ->first();
 
         if ($existingReport) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'You already have a pending report for this blog post.'], 409);
+            }
             return back()->with('error', 'You already have a pending report for this blog post.');
         }
 
@@ -175,6 +191,9 @@ class CommunityController extends Controller
             'status' => 'pending',
         ]);
 
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Blog post reported successfully. Our team will review it shortly.'], 200);
+        }
         return redirect()->route('community.blog')->with('success', 'Blog post reported successfully. Our team will review it shortly.');
     }
 }

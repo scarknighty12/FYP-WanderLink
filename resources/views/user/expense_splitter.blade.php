@@ -8,6 +8,7 @@
 
     <form action="{{ route('expense.store') }}" method="POST" id="expenseForm" class="expense-form">
         @csrf
+        <input type="hidden" id="participantCount" name="participant_count" value="1">
 
         <!-- Settings Section -->
         <div class="settings-section">
@@ -19,7 +20,7 @@
                         <select name="itinerary_id" class="form-select" required id="tripSelect">
                             <option value="">Select a trip</option>
                             @foreach($trips as $trip)
-                                <option value="{{ $trip->id }}">{{ $trip->trip_name }}</option>
+                                <option value="{{ $trip->id }}" data-participant-count="{{ $trip->joinedUsers()->count() + 1 }}">{{ $trip->trip_name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -71,7 +72,7 @@
                             <span class="summary-value">RM <span class="converted-amount">0.00</span></span>
                         </div>
                         <div class="summary-item per-person-item">
-                            <span class="summary-label">Per Person (2)</span>
+                            <span class="summary-label">Per Person (<span class="participant-count-display">1</span>)</span>
                             <span class="summary-value">RM <span class="per-person-amount">0.00</span></span>
                         </div>
                     </div>
@@ -484,6 +485,7 @@ const exchangeRates = {
 };
 
 let expenseCount = 1;
+let participantCount = 1;
 
 document.addEventListener('DOMContentLoaded', function() {
     setTimeout(() => {
@@ -492,6 +494,21 @@ document.addEventListener('DOMContentLoaded', function() {
         globalCurrency.addEventListener('change', function() {
             // Update all currency labels and hidden inputs
             updateAllCurrencyLabels(this.value);
+        });
+
+        // Setup trip selector to update participant count
+        const tripSelect = document.getElementById('tripSelect');
+        tripSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const newCount = parseInt(selectedOption.dataset.participantCount) || 1;
+            participantCount = newCount;
+            document.getElementById('participantCount').value = newCount;
+
+            // Update all expense cards
+            document.querySelectorAll('.expense-card').forEach(card => {
+                updateParticipantCountDisplay(card);
+                updatePerPersonAmount(card);
+            });
         });
 
         // Setup existing expense cards
@@ -556,8 +573,15 @@ function updateConversion(card) {
 function updatePerPersonAmount(card) {
     const converted = parseFloat(card.querySelector('.converted-amount').textContent) || 0;
     const perPersonSpan = card.querySelector('.per-person-amount');
-    const perPerson = (converted / 2).toFixed(2);
+    const perPerson = participantCount > 0 ? (converted / participantCount).toFixed(2) : '0.00';
     perPersonSpan.textContent = perPerson;
+}
+
+function updateParticipantCountDisplay(card) {
+    const countDisplay = card.querySelector('.participant-count-display');
+    if (countDisplay) {
+        countDisplay.textContent = participantCount;
+    }
 }
 
 function updateExpenseNumbers() {
@@ -587,6 +611,7 @@ function addExpenseCard() {
 
     newCard.querySelector('.converted-amount').textContent = '0.00';
     newCard.querySelector('.per-person-amount').textContent = '0.00';
+    newCard.querySelector('.participant-count-display').textContent = participantCount;
 
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';

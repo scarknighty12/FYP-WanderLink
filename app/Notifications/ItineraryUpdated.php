@@ -31,6 +31,7 @@ class ItineraryUpdated extends Notification implements ShouldQueue
             'organizer_name' => $this->itinerary->user->userName,
             'update_type' => $this->updateType,
             'message' => "\"{$this->itinerary->trip_name}\" has been updated",
+            'link' => route('my.trips'),
         ];
     }
 }

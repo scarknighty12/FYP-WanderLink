@@ -36,6 +36,17 @@
         .filter-bar a { padding: 8px 16px; border: 2px solid #C4932F; border-radius: 8px; text-decoration: none; color: #333; }
         .filter-bar .active { background: #C4932F; color: white; }
         .pending-badge { background: #fff4e5; color: #ff6b00; padding: 4px 12px; border-radius: 20px; font-weight: bold; }
+        .action-buttons { display: flex; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 2px solid #C4932F; }
+        .btn-warning { background: #fff4e5; color: #ff6b00; border: 2px solid #ff6b00; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+        .btn-warning:hover { background: #ff6b00; color: white; }
+        .btn-danger { background: #fde8e8; color: #b42318; border: 2px solid #b42318; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+        .btn-danger:hover { background: #b42318; color: white; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: white; padding: 24px; border-radius: 12px; max-width: 500px; width: 90%; border: 2px solid #C4932F; }
+        .modal-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 16px; }
+        .modal-textarea { width: 100%; padding: 12px; border: 2px solid #C4932F; border-radius: 8px; margin-bottom: 16px; min-height: 100px; font-family: inherit; }
+        .modal-buttons { display: flex; gap: 12px; justify-content: flex-end; }
     </style>
 @endpush
 
@@ -127,6 +138,15 @@
                 </div>
             @endif
 
+            <div class="action-buttons">
+                <button type="button" class="btn-warning" onclick="openWarnModal({{ $report->reportedUser->id }}, {{ $report->id }})">
+                    Give Warning
+                </button>
+                <button type="button" class="btn-danger" onclick="openDeleteModal({{ $report->reportedUser->id }}, '{{ $report->reportedUser->userName }}')">
+                    Delete Account
+                </button>
+            </div>
+
             <form method="POST" action="{{ route('admin.user.report.update', $report) }}" class="status-form">
                 @csrf
                 @method('PATCH')
@@ -160,4 +180,71 @@
         </div>
     @endif
 </div>
+
+<!-- Warning Modal -->
+<div id="warnModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-title">Issue Warning to User</div>
+        <form method="POST" action="{{ route('admin.user.warn', ['user' => '__USER__']) }}" id="warnForm">
+            @csrf
+            <input type="hidden" name="report_id" id="warnReportId" value="">
+            <textarea name="reason" class="modal-textarea" placeholder="Enter the warning reason (e.g., violation of community guidelines, inappropriate behavior, etc.)..." required></textarea>
+            <div class="modal-buttons">
+                <button type="button" class="auth-btn" style="background: #f5f5f5; color: #666;" onclick="closeWarnModal()">Cancel</button>
+                <button type="submit" class="auth-btn" style="background: #ff6b00; color: white;">Issue Warning</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-title">Delete User Account</div>
+        <p style="margin-bottom: 16px;">Are you sure you want to delete <strong id="deleteUserName"></strong>'s account? This action cannot be undone.</p>
+        <p style="color: #b42318; margin-bottom: 16px;">This will permanently delete all of their data including trips, reviews, messages, and profile information.</p>
+        <div class="modal-buttons">
+            <button type="button" class="auth-btn" style="background: #f5f5f5; color: #666;" onclick="closeDeleteModal()">Cancel</button>
+            <form method="POST" action="{{ route('admin.user.delete', ['user' => '__USER__']) }}" id="deleteForm" style="display: inline;">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="auth-btn" style="background: #b42318; color: white;">Delete Account</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openWarnModal(userId, reportId) {
+    const form = document.getElementById('warnForm');
+    const reportInput = document.getElementById('warnReportId');
+    form.action = form.action.replace('__USER__', userId);
+    reportInput.value = reportId;
+    document.getElementById('warnModal').classList.add('active');
+}
+
+function closeWarnModal() {
+    document.getElementById('warnModal').classList.remove('active');
+}
+
+function openDeleteModal(userId, userName) {
+    const form = document.getElementById('deleteForm');
+    form.action = form.action.replace('__USER__', userId);
+    document.getElementById('deleteUserName').textContent = userName;
+    document.getElementById('deleteModal').classList.add('active');
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('active');
+}
+
+// Close modals when clicking outside
+document.getElementById('warnModal').addEventListener('click', function(e) {
+    if (e.target === this) closeWarnModal();
+});
+
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeDeleteModal();
+});
+</script>
 @endsection

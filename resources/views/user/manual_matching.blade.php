@@ -23,7 +23,7 @@
 <h2 class="welcome-title">Manual Matching</h2>
 <h3 class="section-title">Search for buddies</h3>
 
-<form method="GET" action="{{ route('manual.matching') }}">
+<form id="filterForm" method="GET" action="{{ route('manual.matching') }}">
     <div class="search-container">
         <div class="search-box">
             <img src="{{ asset('images/icons/search.svg') }}" alt="Search" class="search-icon">
@@ -36,12 +36,12 @@
             <option value="">Any gender</option>
             <option value="Male" {{ $filters['gender'] === 'Male' ? 'selected' : '' }}>Male</option>
             <option value="Female" {{ $filters['gender'] === 'Female' ? 'selected' : '' }}>Female</option>
+            <option value="Other" {{ $filters['gender'] === 'Other' ? 'selected' : '' }}>Other</option>
+            <option value="Prefer not to say" {{ $filters['gender'] === 'Prefer not to say' ? 'selected' : '' }}>Prefer not to say</option>
         </select>
 
         <input type="number" name="min_age" class="filter-input" placeholder="Min age" min="0" value="{{ $filters['min_age'] }}">
         <input type="number" name="max_age" class="filter-input" placeholder="Max age" min="0" value="{{ $filters['max_age'] }}">
-
-        <input type="text" name="travelPreference" class="filter-input" placeholder="Destination or travel style" value="{{ $filters['travelPreference'] }}">
     </div>
 
     <div class="filters-actions">
@@ -52,68 +52,55 @@
 
 <h3 class="section-title">Matches</h3>
 
-@forelse($matches as $match)
-    @php
-        $avatar = $match->profileImg
-            ? asset('storage/' . $match->profileImg)
-            : 'https://ui-avatars.com/api/?background=F6D77A&color=3A2A00&name=' . urlencode($match->userName);
-        $status = $requestStatuses[$match->id] ?? null;
-    @endphp
-    <div class="match-card">
-        <div class="avatar">
-            <img src="{{ $avatar }}" alt="{{ $match->userName }}">
-        </div>
-
-        <div class="match-info">
-            <h3>{{ $match->userName }}{{ $match->age ? ', ' . $match->age : '' }}</h3>
-            <p class="desc">{{ $match->biodata ? Str::limit($match->biodata, 120) : 'No bio added yet.' }}</p>
-            <p class="match-meta">Preference: {{ $match->travelPreference ?? 'Not set' }}</p>
-            <p class="match-meta">Gender: {{ $match->gender ?? 'Not shared' }}</p>
-            <p class="match-meta">
-                <a href="{{ route('user.reviews', $match) }}" class="itinerary-link" style="font-size: 0.85rem;">View Reviews ({{ number_format($match->averageRating(), 1) }}★)</a>
-            </p>
-        </div>
-
-        <div class="match-actions">
-            @guest
-                <a class="itinerary-link" href="{{ route('login') }}">Log in to send request</a>
-            @else
-                @if(!$status)
-                    <form method="POST" action="{{ route('buddy.requests.send') }}">
-                        @csrf
-                        <input type="hidden" name="receiver_id" value="{{ $match->id }}">
-                        <button type="submit" class="connect-btn">Send Request</button>
-                    </form>
-                @elseif($status['direction'] === 'outgoing')
-                    <span class="status-chip status-{{ $status['status'] }}">Request {{ $status['status'] }}</span>
-                @else
-                    <span class="status-chip status-{{ $status['status'] }}">Incoming {{ $status['status'] }}</span>
-
-                    @if($status['status'] === 'pending')
-                        <form method="POST" action="{{ route('buddy.requests.update', $status['id']) }}">
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="status" value="approved">
-                            <button type="submit" class="connect-btn">Approve</button>
-                        </form>
-                        <form method="POST" action="{{ route('buddy.requests.update', $status['id']) }}">
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="status" value="rejected">
-                            <button type="submit" class="itinerary-link">Reject</button>
-                        </form>
-                    @endif
-                @endif
-            @endguest
-
-            <a class="itinerary-link" href="{{ route('messages.show', $match->id) }}">Chat</a>
-            @auth
-                <a class="itinerary-link" href="{{ route('report.create', $match) }}" style="color: #b42318;">Report</a>
-            @endauth
-        </div>
-    </div>
-@empty
-    <div class="empty-state">No buddies found. Try broadening your filters.</div>
-@endforelse
+<div id="matchesContainer">
+    @include('user.partials._match_cards', ['emptyMessage' => 'No buddies found. Try broadening your filters.'])
+</div>
 
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterForm = document.getElementById('filterForm');
+        const matchesContainer = document.getElementById('matchesContainer');
+        const inputs = filterForm.querySelectorAll('input, select');
+
+        let debounceTimer;
+
+        const fetchMatches = () => {
+            const formData = new FormData(filterForm);
+            const params = new URLSearchParams(formData).toString();
+            const url = `${filterForm.action}?${params}`;
+
+            // Add loading state
+            matchesContainer.style.opacity = '0.5';
+            matchesContainer.style.pointerEvents = 'none';
+
+            fetch(url, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.text())
+            .then(html => {
+                matchesContainer.innerHTML = html;
+                matchesContainer.style.opacity = '1';
+                matchesContainer.style.pointerEvents = 'auto';
+            })
+            .catch(error => {
+                console.error('Error fetching matches:', error);
+                matchesContainer.style.opacity = '1';
+                matchesContainer.style.pointerEvents = 'auto';
+            });
+        };
+
+        inputs.forEach(input => {
+            const eventType = input.tagName === 'SELECT' ? 'change' : 'input';
+            input.addEventListener(eventType, () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(fetchMatches, 500);
+            });
+        });
+    });
+</script>
+@endpush

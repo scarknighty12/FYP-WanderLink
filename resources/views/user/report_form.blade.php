@@ -19,6 +19,12 @@
 <div class="auth-container fade-in">
     <h1 class="auth-title">Report a User</h1>
 
+    @if(session('success'))
+        <p class="success-msg" style="background:#ecfdf5;border:2px solid #34d399;color:#065f46;padding:12px 16px;border-radius:12px;margin-bottom:16px;">
+            {{ session('success') }}
+        </p>
+    @endif
+
     @if(session('error'))
         <p class="error-msg">{{ session('error') }}</p>
     @endif

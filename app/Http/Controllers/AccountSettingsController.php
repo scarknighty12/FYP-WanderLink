@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class AccountSettingsController extends Controller
@@ -36,11 +37,39 @@ class AccountSettingsController extends Controller
         // Handle profile image upload
         if ($request->hasFile('profileImg')) {
             $path = $request->file('profileImg')->store('profile', 'public');
-            $validated['profileImg'] = $path; // stored as 'profile/filename.ext' on public disk
+            $validated['profileImg'] = $path;
         }
 
         $user->update($validated);
 
-        return redirect()->route('account.settings')->with('success', 'Account settings updated successfully!');
+        return redirect()->route('account.settings')->with('success', 'Profile updated successfully!');
+    }
+
+    /**
+     * Delete the authenticated user's account.
+     */
+    public function destroy(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'password' => 'required|string',
+        ]);
+
+        // Verify password
+        if (!Hash::check($request->password, $user->password)) {
+            return back()->withErrors(['password' => 'The password is incorrect.']);
+        }
+
+        // Delete profile image if exists
+        if ($user->profileImg) {
+            Storage::disk('public')->delete($user->profileImg);
+        }
+
+        // Delete the user (cascade will handle related records)
+        Auth::logout();
+        $user->delete();
+
+        return redirect()->route('login')->with('success', 'Your account has been deleted successfully.');
     }
 }

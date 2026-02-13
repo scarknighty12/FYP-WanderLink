@@ -214,14 +214,15 @@
 </template>
 @endsection
 
-@section('scripts')
+@push('scripts')
 <script>
-(() => {
+window.addEventListener('DOMContentLoaded', () => {
     const daysWrapper = document.querySelector('[data-days]');
     const addDayBtn = document.querySelector('[data-add-day]');
     const template = document.getElementById('day-template');
 
     const renumberDays = () => {
+        if (!daysWrapper) return;
         const blocks = Array.from(daysWrapper.querySelectorAll('[data-day-block]'));
         blocks.forEach((block, index) => {
             const dayNumber = index + 1;
@@ -243,6 +244,7 @@
     };
 
     addDayBtn?.addEventListener('click', () => {
+        if (!template || !daysWrapper) return;
         const clone = template.content.cloneNode(true);
         daysWrapper.appendChild(clone);
         renumberDays();
@@ -256,6 +258,6 @@
     });
 
     renumberDays();
-})();
+});
 </script>
-@endsection
+@endpush

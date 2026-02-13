@@ -39,11 +39,18 @@
 
             @if($itinerary->open_for && count($itinerary->open_for) > 0)
                 <p class="desc">
-                    Looking for: {{ implode(', ', $itinerary->open_for) }}
+                    Looking for: {{ implode(', ', array_map(fn($key) => match($key) {
+                        'women_only' => 'Women only',
+                        'adults_only' => '18 and above travellers',
+                        'budget_travellers' => 'Low budget travellers',
+                        default => $key
+                    }, $itinerary->open_for)) }}
                 </p>
             @endif
 
-            @if($authUser)
+            @if($itinerary->is_completed || $itinerary->end_date->isPast())
+                <button class="connect-btn" disabled style="opacity: 0.6; cursor: not-allowed; background: #6c757d;">Trip Completed</button>
+            @elseif($authUser)
                 @if($itinerary->user_id === $authUser->id)
                     <button class="connect-btn" disabled style="opacity: 0.6; cursor: not-allowed;">Your Trip</button>
                 @elseif($authUser->joinedTrips()->where('itinerary_id', $itinerary->id)->exists())

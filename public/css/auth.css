@@ -22,12 +22,12 @@ body {
 
 /* Shared Card Style  */
 .auth-container {
-    background: #FFF9E6;
+    background: #ffffff;
     padding: 40px;
     width: 90%;
     max-width: 450px;
     border-radius: 20px;
-    border: 2px solid #D1A24A;
+    border: 2px solid #e5e7eb;
     box-shadow: 0px 8px 25px rgba(0,0,0,0.15);
     text-align: center;
 }
@@ -58,15 +58,15 @@ body {
     width: 100%;
     padding: 12px;
     border-radius: 12px;
-    border: 2px solid #C4932F;
-    background: #fffdf5;
+    border: 2px solid #d1d5db;
+    background: #ffffff;
     outline: none;
     transition: 0.3s ease;
 }
 
 .auth-form input:not([type="checkbox"]):focus {
-    border-color: #E0A800;
-    box-shadow: 0 0 5px rgba(224, 168, 0, 0.3);
+    border-color: #fbd15b;
+    box-shadow: 0 0 5px rgba(251, 209, 91, 0.3);
 }
 
 .auth-form input[type="checkbox"] {
@@ -84,16 +84,17 @@ body {
 .toggle-password {
     padding: 0 14px;
     border-radius: 12px;
-    border: 2px solid #C4932F;
+    border: 2px solid #d1d5db;
     background: #fff;
     font-weight: 600;
-    color: #C4932F;
+    color: #6b7280;
     cursor: pointer;
     transition: 0.3s ease;
 }
 
 .toggle-password:hover {
-    background: #FFE8B9;
+    background: #f3f4f6;
+    border-color: #9ca3af;
 }
 
 .remember-row {
@@ -111,7 +112,7 @@ body {
     margin-top: 20px;
     width: 100%;
     padding: 12px;
-    background: #F4B400;
+    background: #fbd15b;
     color: white;
     border: none;
     border-radius: 15px;
@@ -121,8 +122,9 @@ body {
 }
 
 .auth-btn:hover {
-    background: #DFA000;
+    background: #e5c144;
     transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(251, 209, 91, 0.3);
 }
 
 /* Success + Error messages */
@@ -150,7 +152,7 @@ body {
 
 .text-link a {
     font-weight: 600;
-    color: #C28C23;
+    color: #fbd15b;
     text-decoration: none;
 }
 

@@ -525,8 +525,9 @@
 .btn-action {
     margin-left: auto;
     padding: 0.75rem 1.5rem;
-    background: white;
-    color: #C9A24E;
+    background: #fbd15b;
+    color: white;
+    border: none;
     border-radius: 12px;
     text-decoration: none;
     font-weight: 700;
@@ -534,8 +535,7 @@
 }
 
 .btn-action:hover {
-    background: #5f4b21;
-    color: white;
+    background: #e5c144;
 }
 
 /* Empty State */

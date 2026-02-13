@@ -15,6 +15,13 @@ class BuddyMatchingController extends Controller
         $matches = $this->filteredQuery($filters)->limit(30)->get();
         $requestStatuses = $this->requestStatusesFor($matches);
 
+        if ($request->ajax()) {
+            return view('user.partials._match_cards', [
+                'matches' => $matches,
+                'requestStatuses' => $requestStatuses,
+            ])->render();
+        }
+
         return view('user.manual_matching', [
             'matches' => $matches,
             'filters' => $filters,
@@ -36,6 +43,13 @@ class BuddyMatchingController extends Controller
         $matches = $this->filteredQuery($filters)->limit(20)->get();
         $requestStatuses = $this->requestStatusesFor($matches);
 
+        if ($request->ajax()) {
+            return view('user.partials._match_cards', [
+                'matches' => $matches,
+                'requestStatuses' => $requestStatuses,
+            ])->render();
+        }
+
         return view('user.automatic_matching', [
             'matches' => $matches,
             'filters' => $filters,
@@ -49,10 +63,13 @@ class BuddyMatchingController extends Controller
     {
         $validated = $request->validate([
             'search' => 'nullable|string|max:255',
-            'gender' => 'nullable|in:Male,Female',
-            'min_age' => 'nullable|integer|min:0|lte:max_age',
-            'max_age' => 'nullable|integer|min:0|gte:min_age',
+            'gender' => 'nullable|in:Male,Female,Other,Prefer not to say',
+            'min_age' => 'nullable|integer|min:0',
+            'max_age' => 'nullable|integer|min:0',
             'travelPreference' => 'nullable|string|max:255',
+            'destination_continent' => 'nullable|string|max:255',
+            'budget_range' => 'nullable|string|max:255',
+            'group_size' => 'nullable|string|max:255',
         ]);
 
         return array_merge([
@@ -61,6 +78,9 @@ class BuddyMatchingController extends Controller
             'min_age' => null,
             'max_age' => null,
             'travelPreference' => null,
+            'destination_continent' => null,
+            'budget_range' => null,
+            'group_size' => null,
         ], $validated);
     }
 
@@ -68,8 +88,15 @@ class BuddyMatchingController extends Controller
     {
         $query = User::query()->where('userRole', 'User');
 
-        if (Auth::id()) {
-            $query->where('id', '!=', Auth::id());
+        if ($authId = Auth::id()) {
+            $query->where('id', '!=', $authId);
+
+            // Exclude users who are already friends (approved status)
+            $query->whereDoesntHave('buddyRequestsReceived', function($q) use ($authId) {
+                $q->where('sender_id', $authId)->where('status', 'approved');
+            })->whereDoesntHave('buddyRequestsSent', function($q) use ($authId) {
+                $q->where('receiver_id', $authId)->where('status', 'approved');
+            });
         }
 
         if (!empty($filters['search'])) {
@@ -91,6 +118,15 @@ class BuddyMatchingController extends Controller
         if (!empty($filters['travelPreference'])) {
             $query->where('travelPreference', 'like', '%' . $filters['travelPreference'] . '%');
         }
+
+        if (!empty($filters['destination_continent'])) {
+            $query->whereHas('itineraries', function($q) use ($filters) {
+                $q->where('continent', $filters['destination_continent'])
+                  ->where('is_completed', false)
+                  ->whereDate('end_date', '>=', now()->toDateString());
+            });
+        }
+
 
         return $query->orderBy('userName');
     }

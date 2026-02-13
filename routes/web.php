@@ -52,6 +52,11 @@ Route::get('/my-trips', [ItineraryController::class, 'upcomingTrips'])
     ->middleware('auth')
     ->name('my.trips');
 
+//Trip details view route
+Route::get('/trips/{itinerary}', [ItineraryController::class, 'show'])
+    ->middleware('auth')
+    ->name('trips.show');
+
 //Travel expense spliter page route
 Route::get('/expense-splitter', [ExpenseController::class, 'create'])->name('expense.splitter');
 
@@ -91,6 +96,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/messages/poll', [MessageController::class, 'poll'])->name('messages.poll');
     Route::get('/messages/search/users', [MessageController::class, 'searchUsers'])->name('messages.search');
     Route::delete('/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
+    Route::delete('/messages/{userId}/conversation', [MessageController::class, 'deleteConversation'])->name('messages.deleteConversation');
 });
 
 // Account Settings (requires authentication)
@@ -99,11 +105,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/create-itinerary', [ItineraryController::class, 'store'])->name('itineraries.store');
     Route::get('/itineraries/{itinerary}/edit', [ItineraryController::class, 'edit'])->name('itineraries.edit');
     Route::put('/itineraries/{itinerary}', [ItineraryController::class, 'update'])->name('itineraries.update');
+    Route::delete('/itineraries/{itinerary}', [ItineraryController::class, 'destroy'])->name('itineraries.destroy');
+    Route::post('/itineraries/{itinerary}/complete', [ItineraryController::class, 'complete'])->name('itineraries.complete');
 
     Route::get('/account/settings', [AccountSettingsController::class, 'edit'])->name('account.settings');
     Route::patch('/account/settings', [AccountSettingsController::class, 'update'])->name('account.settings.update');
+    Route::delete('/account/settings', [AccountSettingsController::class, 'destroy'])->name('account.settings.destroy');
 
     Route::get('/buddy-requests', [BuddyRequestController::class, 'index'])->name('buddy.requests');
+    Route::get('/my-friends', [BuddyRequestController::class, 'friends'])->name('user.friends');
     Route::post('/buddy-requests', [BuddyRequestController::class, 'store'])->name('buddy.requests.send');
     Route::patch('/buddy-requests/{buddyRequest}', [BuddyRequestController::class, 'update'])->name('buddy.requests.update');
 
@@ -130,8 +140,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/stats', [AdminController::class, 'stats'])->name('stats');
         Route::get('/reported-users', [AdminController::class, 'reportedUsers'])->name('reported.users');
         Route::patch('/user-reports/{report}', [AdminController::class, 'updateUserReport'])->name('user.report.update');
+        Route::post('/users/{user}/warn', [AdminController::class, 'warnUser'])->name('user.warn');
+        Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('user.delete');
         Route::get('/reported-blogs', [AdminController::class, 'reportedBlogs'])->name('reported.blogs');
         Route::patch('/blog-reports/{report}', [AdminController::class, 'updateBlogReport'])->name('blog.report.update');
+        Route::post('/blog-posts/{blogPost}/warn', [AdminController::class, 'warnBlogAuthor'])->name('blog.post.warn');
+        Route::delete('/blog-posts/{blogPost}', [AdminController::class, 'deleteBlogPost'])->name('blog.post.delete');
         Route::get('/announcements', [AdminController::class, 'announcements'])->name('announcements');
         Route::post('/announcements', [AdminController::class, 'storeAnnouncement'])->name('announcement.store');
         Route::patch('/announcements/{announcement}', [AdminController::class, 'updateAnnouncement'])->name('announcement.update');
@@ -161,6 +175,7 @@ Route::middleware('auth')->group(function () {
     // Announcements routes (user view)
     Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
 
+
     // Notification routes
     Route::prefix('notifications')->name('notifications.')->group(function () {
         Route::get('/', [NotificationController::class, 'index'])->name('index');
@@ -171,4 +186,5 @@ Route::middleware('auth')->group(function () {
         Route::post('/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('mark-all-read');
     });
 });
+
 

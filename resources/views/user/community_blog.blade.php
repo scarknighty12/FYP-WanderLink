@@ -82,6 +82,16 @@
                         </svg>
                         <span>Comment</span>
                     </button>
+                    @if(auth()->id() !== $post->author_id)
+                        <button class="action-btn report-btn" onclick="openReportModal({{ $post->id }})" style="margin-bottom : 20px">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 21v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8"/>
+                                <path d="M5 11l7-7 7 7"/>
+                                <path d="M12 4v12"/>
+                            </svg>
+                            <span>Report</span>
+                        </button>
+                    @endif
                 </div>
             </div>
 
@@ -238,7 +248,146 @@ async function toggleLike(postId) {
         console.error('Error toggling like:', error);
     }
 }
+
+function openReportModal(postId) {
+    const modal = document.getElementById('report-modal');
+    const postIdInput = document.getElementById('report-post-id');
+    postIdInput.value = postId;
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeReportModal() {
+    const modal = document.getElementById('report-modal');
+    modal.classList.add('hidden');
+    document.body.style.overflow = 'auto';
+    // Reset form
+    const form = document.getElementById('report-form');
+    if (form) form.reset();
+    const helpText = document.getElementById('reason-help-text');
+    if (helpText) helpText.textContent = '';
+}
+
+// Initialize event listeners when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    // Close modal when clicking outside
+    const modal = document.getElementById('report-modal');
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeReportModal();
+            }
+        });
+    }
+
+    // Handle form submission
+    const reportForm = document.getElementById('report-form');
+    if (reportForm) {
+        reportForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const postId = document.getElementById('report-post-id').value;
+
+            try {
+                const response = await fetch(`/community-blog/${postId}/report`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                // Get response text first for debugging
+                const responseText = await response.text();
+                console.log('Response status:', response.status);
+                console.log('Response text:', responseText);
+
+                let data;
+                try {
+                    data = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error('Failed to parse JSON:', parseError);
+                    throw new Error('Invalid server response');
+                }
+
+                if (response.ok) {
+                    alert('Report submitted successfully. Thank you for helping keep our community safe.');
+                    closeReportModal();
+                } else {
+                    alert(data.message || 'Failed to submit report. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error submitting report:', error);
+                alert('An error occurred. Please try again.');
+            }
+        });
+    }
+
+    // Update help text based on reason selection
+    const reportReason = document.getElementById('report-reason');
+    if (reportReason) {
+        reportReason.addEventListener('change', function() {
+            const helpText = document.getElementById('reason-help-text');
+            const messages = {
+                inappropriate_content: 'Please describe why this content is inappropriate.',
+                spam: 'Please explain how this post constitutes spam.',
+                misinformation: 'Please provide details about the misinformation.',
+                harassment: 'Please describe the harassing behavior.',
+                copyright_violation: 'Please provide details about the copyright violation.',
+                other: 'Please provide any additional details.'
+            };
+            helpText.textContent = messages[this.value] || '';
+        });
+    }
+});
 </script>
+
+<!-- Report Modal -->
+<div id="report-modal" class="report-modal hidden">
+    <div class="report-modal-content">
+        <div class="report-modal-header">
+            <h2>Report Blog Post</h2>
+            <button class="report-modal-close" onclick="closeReportModal()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <form id="report-form">
+            @csrf
+            <input type="hidden" id="report-post-id" name="blog_post_id" value="">
+
+            <div class="report-form-group">
+                <label for="report-reason">Reason for Report</label>
+                <select id="report-reason" name="reason" required>
+                    <option value="">Select a reason</option>
+                    <option value="inappropriate_content">Inappropriate Content</option>
+                    <option value="spam">Spam</option>
+                    <option value="misinformation">Misinformation</option>
+                    <option value="harassment">Harassment</option>
+                    <option value="copyright_violation">Copyright Violation</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="report-form-group">
+                <label for="report-description">Description (Optional)</label>
+                <textarea id="report-description" name="description" rows="4" placeholder="Please provide additional details..."></textarea>
+                <p id="reason-help-text" class="help-text"></p>
+            </div>
+
+            <div class="report-modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeReportModal()">Cancel</button>
+                <button type="submit" class="btn-submit">Submit Report</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <style>
     * {
@@ -430,11 +579,13 @@ async function toggleLike(postId) {
     .action-buttons {
         display: flex;
         gap: 0.5rem;
+        align-items: center;
     }
 
     .action-btn {
-        display: flex;
+        display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 0.5rem;
         padding: 0.5rem 1rem;
         border-radius: 8px;
@@ -445,6 +596,13 @@ async function toggleLike(postId) {
         font-weight: 500;
         cursor: pointer;
         transition: all 0.2s ease;
+        white-space: nowrap;
+        min-height: 40px;
+        flex-shrink: 0;
+    }
+
+    .action-btn svg {
+        flex-shrink: 0;
     }
 
     .action-btn:hover {
@@ -730,6 +888,165 @@ async function toggleLike(postId) {
             width: 52px;
             height: 52px;
         }
+
+        .report-modal-content {
+            margin: 1rem;
+            max-width: calc(100% - 2rem);
+        }
+    }
+
+    /* Report Button */
+    .report-btn:hover {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    /* Report Modal */
+    .report-modal {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        padding: 1rem;
+    }
+
+    .report-modal.hidden {
+        display: none;
+    }
+
+    .report-modal-content {
+        background: white;
+        border-radius: 16px;
+        max-width: 500px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .report-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem;
+        border-bottom: 1px solid #fef3c7;
+    }
+
+    .report-modal-header h2 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .report-modal-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: none;
+        background: #fef2f2;
+        color: #dc2626;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .report-modal-close:hover {
+        background: #fee2e2;
+    }
+
+    .report-form-group {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .report-form-group:not(:last-child) {
+        border-bottom: 1px solid #fef3c7;
+    }
+
+    .report-form-group label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.9375rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .report-form-group select,
+    .report-form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 0.9375rem;
+        font-family: inherit;
+        background: #fffbeb;
+        transition: all 0.2s ease;
+    }
+
+    .report-form-group select:focus,
+    .report-form-group textarea:focus {
+        outline: none;
+        border-color: #f59e0b;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+    }
+
+    .report-form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .help-text {
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .report-modal-actions {
+        display: flex;
+        gap: 0.75rem;
+        padding: 1.25rem 1.5rem;
+        border-top: 1px solid #fef3c7;
+        justify-content: flex-end;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancel {
+        background: white;
+        border: 1px solid #e5e7eb;
+        color: #6b7280;
+    }
+
+    .btn-cancel:hover {
+        background: #f9fafb;
+        border-color: #d1d5db;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border: none;
+        color: white;
+    }
+
+    .btn-submit:hover {
+        background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
     }
 </style>
 

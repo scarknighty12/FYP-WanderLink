@@ -31,6 +31,7 @@ class NewTripJoiner extends Notification implements ShouldQueue
             'joiner_id' => $this->joiner->id,
             'joiner_name' => $this->joiner->userName,
             'message' => "{$this->joiner->userName} joined your trip \"{$this->itinerary->trip_name}\"",
+            'link' => route('my.trips'),
         ];
     }
 }

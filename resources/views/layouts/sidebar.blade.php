@@ -37,13 +37,14 @@
             <span>Home</span>
         </a>
 
-        <div class="menu-group {{ request()->routeIs('manual.matching', 'automatic.matching', 'buddy.requests') ? 'active' : '' }}">
+        <div class="menu-group {{ request()->routeIs('manual.matching', 'automatic.matching', 'buddy.requests', 'user.friends') ? 'active' : '' }}">
             <a href="#" class="menu-item dropdown-toggle">
                 <img src="{{ asset('images/icons/buddy.svg') }}" class="menu-icon">
                 <span>Buddy Matching</span></a>
             <div class="submenu">
                 <a href="{{ route('manual.matching') }}" class="submenu-item {{ request()->routeIs('manual.matching') ? 'active' : '' }}">Manual Matching</a>
                 <a href="{{ route('automatic.matching') }}" class="submenu-item {{ request()->routeIs('automatic.matching') ? 'active' : '' }}">Automatic Matching</a>
+                <a href="{{ route('user.friends') }}" class="submenu-item {{ request()->routeIs('user.friends') ? 'active' : '' }}">My Friends</a>
                 <a href="{{ route('buddy.requests') }}" class="submenu-item {{ request()->routeIs('buddy.requests') ? 'active' : '' }}">Buddy Requests</a>
             </div>
         </div>
@@ -64,7 +65,7 @@
         <a href="{{ route('community.blog') }}" class="menu-item {{ request()->routeIs('community.blog') ? 'active' : '' }}"><img src="{{ asset('images/icons/blog.svg') }}" class="menu-icon"><span>Community Blog</span></a>
         <a href="{{ route('announcements.index') }}" class="menu-item {{ request()->routeIs('announcements.*') ? 'active' : '' }}"><img src="{{ asset('images/icons/message.svg') }}" class="menu-icon"><span>Announcements</span></a>
         <a href="{{ route('sos.button') }}" class="menu-item {{ request()->routeIs('sos.button') ? 'active' : '' }}"><img src="{{ asset('images/icons/sos_button.svg') }}" class="menu-icon"><span>SOS Button</span></a>
-        <a href="{{ route('account.settings') }}" class="menu-item {{ request()->routeIs('account.settings') ? 'active' : '' }}"><img src="{{ asset('images/icons/settings.svg') }}" class="menu-icon"><span>Account Settings</span></a>
+        <a href="{{ route('account.settings') }}" class="menu-item {{ request()->routeIs('account.settings') ? 'active' : '' }}"><img src="{{ asset('images/icons/settings.svg') }}" class="menu-icon"><span>User Profile</span></a>
         <a href="{{ route('logout') }}" class="menu-item logout-item" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
             <img src="{{ asset('images/icons/logout.svg') }}" class="menu-icon">
             <span>Logout</span>

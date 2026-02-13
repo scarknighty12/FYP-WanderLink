@@ -30,6 +30,7 @@ class UpcomingTripReminder extends Notification implements ShouldQueue
             'departure_date' => $this->itinerary->departure_date->format('Y-m-d'),
             'days_until' => $this->daysUntil,
             'message' => "\"{$this->itinerary->trip_name}\" is in {$this->daysUntil} day" . ($this->daysUntil > 1 ? 's' : '') . "!",
+            'link' => route('my.trips'),
         ];
     }
 }

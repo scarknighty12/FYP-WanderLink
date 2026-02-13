@@ -6,6 +6,7 @@ use App\Events\UserJoinedTrip;
 use App\Models\Itinerary;
 use App\Models\User;
 use App\Models\UserReview;
+use App\Notifications\ItineraryUpdated;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -183,6 +184,16 @@ class ItineraryController extends Controller
             ]);
         }
 
+        $itinerary->load(['joinedUsers', 'user']);
+
+        foreach ($itinerary->joinedUsers as $joinedUser) {
+            if ($joinedUser->id !== $user->id) {
+                $joinedUser->notify(
+                    new ItineraryUpdated($itinerary, 'updated')
+                );
+            }
+        }
+
         return redirect()
             ->route('my.trips')
             ->with('success', 'Itinerary updated successfully.');
@@ -203,6 +214,26 @@ class ItineraryController extends Controller
         ]);
     }
 
+    public function show(Request $request, Itinerary $itinerary): View|RedirectResponse
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $itinerary->load(['days', 'user', 'joinedUsers']);
+
+        $isOwner = $itinerary->user_id === $user->id;
+        $hasJoined = $itinerary->joinedUsers()->where('user_id', $user->id)->exists();
+
+        return view('user.trip_details', [
+            'trip' => $itinerary,
+            'isOwner' => $isOwner,
+            'hasJoined' => $hasJoined,
+        ]);
+    }
+
     public function upcomingTrips(Request $request): View|RedirectResponse
     {
         $user = $request->user();
@@ -212,23 +243,31 @@ class ItineraryController extends Controller
         }
 
         $upcomingTrips = $user->itineraries()
-            ->whereDate('departure_date', '>=', now()->toDateString())
+            ->where('is_completed', false)
+            ->whereDate('end_date', '>=', now()->toDateString())
             ->orderBy('departure_date')
             ->get();
 
         $joinedTrips = $user->joinedTrips()
-            ->whereDate('departure_date', '>=', now()->toDateString())
+            ->where('is_completed', false)
+            ->whereDate('end_date', '>=', now()->toDateString())
             ->orderBy('departure_date')
             ->get();
 
         $completedCreatedTrips = $user->itineraries()
-            ->whereDate('end_date', '<', now()->toDateString())
+            ->where(function ($query) {
+                $query->where('is_completed', true)
+                    ->orWhereDate('end_date', '<', now()->toDateString());
+            })
             ->with(['joinedUsers', 'user'])
             ->latest('end_date')
             ->get();
 
         $completedJoinedTrips = $user->joinedTrips()
-            ->whereDate('end_date', '<', now()->toDateString())
+            ->where(function ($query) {
+                $query->where('is_completed', true)
+                    ->orWhereDate('end_date', '<', now()->toDateString());
+            })
             ->with(['joinedUsers', 'user'])
             ->latest('end_date')
             ->get();
@@ -266,6 +305,11 @@ class ItineraryController extends Controller
             return back()->with('error', 'You have already joined this trip.');
         }
 
+        // Prevent joining completed trips
+        if ($itinerary->is_completed || $itinerary->end_date->isPast()) {
+            return back()->with('error', 'You cannot join a completed trip.');
+        }
+
         $user->joinedTrips()->attach($itinerary->id);
 
         // Dispatch event to notify trip owner
@@ -285,5 +329,56 @@ class ItineraryController extends Controller
         $user->joinedTrips()->detach($itinerary->id);
 
         return back()->with('success', 'You have left the trip.');
+    }
+
+    public function complete(Request $request, Itinerary $itinerary): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        if ($itinerary->user_id !== $user->id) {
+            return back()->with('error', 'Only the trip owner can complete the trip.');
+        }
+
+        $itinerary->update(['is_completed' => true]);
+
+        return back()->with('success', 'Trip marked as completed!');
+    }
+
+    public function destroy(Request $request, Itinerary $itinerary): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        if ($itinerary->user_id !== $user->id) {
+            return back()->with('error', 'You can only delete your own trips.');
+        }
+
+        if ($itinerary->thumbnail) {
+            Storage::disk('public')->delete($itinerary->thumbnail);
+        }
+
+        $itinerary->days()->delete();
+        $itinerary->delete();
+
+        // 🔔 Notify joined users about itinerary update
+        $itinerary->load(['joinedUsers', 'user']);
+
+        foreach ($itinerary->joinedUsers as $joinedUser) {
+            // Do not notify the person who made the change
+            if ($joinedUser->id !== $user->id) {
+                $joinedUser->notify(
+                    new ItineraryUpdated($itinerary, 'updated')
+                );
+            }
+        }
+
+        return redirect()->route('my.trips')->with('success', 'Itinerary deleted.');
     }
 }

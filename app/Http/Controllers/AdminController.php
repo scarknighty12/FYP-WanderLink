@@ -8,9 +8,12 @@ use App\Models\BlogReport;
 use App\Models\BlogPost;
 use App\Models\Announcement;
 use App\Models\Itinerary;
+use App\Notifications\BlogPostWarning;
+use App\Notifications\UserWarning;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 
@@ -73,16 +76,99 @@ class AdminController extends Controller
     public function updateUserReport(UserReport $report, Request $request)
     {
         $validated = $request->validate([
-            'status' => 'required|in:under_review,resolved,dismissed',
+            'status' => 'required|in:pending,under_review,resolved,dismissed',
             'admin_notes' => 'nullable|string|max:1000',
         ]);
 
+        // Convert empty string to null for admin_notes
+        $adminNotes = empty($validated['admin_notes']) ? null : $validated['admin_notes'];
+
         $report->update([
             'status' => $validated['status'],
-            'admin_notes' => $validated['admin_notes'] ?? null,
+            'admin_notes' => $adminNotes,
         ]);
 
         return back()->with('success', 'Report status updated.');
+    }
+
+
+public function warnUser(User $user, Request $request)
+{
+    $validated = $request->validate([
+        'reason' => 'required|string|max:1000',
+        'report_id' => 'nullable|exists:user_reports,id',
+    ]);
+
+    DB::transaction(function () use ($user, $validated) {
+
+        // Send warning notification
+        $user->notify(new UserWarning(
+            $validated['reason'],
+            $validated['report_id'] ?? null
+        ));
+
+        if (!empty($validated['report_id'])) {
+            $report = UserReport::find($validated['report_id']);
+
+            if ($report) {
+                $report->update([
+                    'status' => 'resolved',
+                    'admin_notes' => 'Warning issued to user: ' . $validated['reason'],
+                ]);
+            }
+        }
+    });
+
+    return back()->with('success', 'Warning issued to user successfully.');
+}
+
+
+    public function deleteUser(User $user, Request $request)
+    {
+        // Prevent admins from deleting themselves
+        if ($user->id === Auth::id()) {
+            return back()->with('error', 'You cannot delete your own account.');
+        }
+
+        DB::transaction(function () use ($user) {
+            // Delete user's notifications
+            $user->notifications()->delete();
+
+            // Delete user's buddy requests
+            $user->buddyRequestsSent()->delete();
+            $user->buddyRequestsReceived()->delete();
+
+            // Delete user's messages
+            $user->sentMessages()->delete();
+            $user->receivedMessages()->delete();
+
+            // Delete user's reviews
+            $user->givenReviews()->delete();
+            $user->receivedReviews()->delete();
+
+            // Delete user's reports (both made and received)
+            $user->reportsMade()->delete();
+            $user->reportsReceived()->delete();
+
+            // Delete user's itineraries
+            $user->itineraries()->delete();
+
+            // Detach from joined trips
+            $user->joinedTrips()->detach();
+
+            // Delete emergency contacts
+            $user->emergencyContacts()->delete();
+
+            // Delete profile image if exists
+            if ($user->profileImg) {
+                Storage::disk('public')->delete($user->profileImg);
+            }
+
+            // Finally delete the user
+            $user->delete();
+        });
+
+        return redirect()->route('admin.reported.users')->with('success', 'User account deleted successfully.');
     }
 
     public function reportedBlogs(Request $request)
@@ -103,16 +189,90 @@ class AdminController extends Controller
     public function updateBlogReport(BlogReport $report, Request $request)
     {
         $validated = $request->validate([
-            'status' => 'required|in:under_review,resolved,dismissed',
+            'status' => 'required|in:pending,under_review,resolved,dismissed',
             'admin_notes' => 'nullable|string|max:1000',
         ]);
 
+        // Convert empty string to null for admin_notes
+        $adminNotes = empty($validated['admin_notes']) ? null : $validated['admin_notes'];
+
         $report->update([
             'status' => $validated['status'],
-            'admin_notes' => $validated['admin_notes'] ?? null,
+            'admin_notes' => $adminNotes,
         ]);
 
         return back()->with('success', 'Blog report status updated.');
+    }
+
+public function warnBlogAuthor(BlogPost $blogPost, Request $request)
+{
+    $validated = $request->validate([
+        'reason' => 'required|string|max:1000',
+        'report_id' => 'nullable|exists:blog_reports,id',
+    ]);
+
+    $author = $blogPost->author;
+
+    DB::transaction(function () use ($author, $blogPost, $validated) {
+
+        // Send notification properly
+        $author->notify(
+            new BlogPostWarning(
+                $blogPost->title,
+                $validated['reason']
+            )
+        );
+
+        // Update related report
+        if (!empty($validated['report_id'])) {
+            $report = BlogReport::find($validated['report_id']);
+            if ($report) {
+                $report->update([
+                    'status' => 'resolved',
+                    'admin_notes' => "Warning issued to author: {$validated['reason']}",
+                ]);
+            }
+        }
+    });
+
+    return back()->with('success', 'Warning issued to blog author successfully.');
+}
+
+
+    public function deleteBlogPost(BlogPost $blogPost, Request $request)
+    {
+        $validated = $request->validate([
+            'report_id' => 'nullable|exists:blog_reports,id',
+        ]);
+
+        DB::transaction(function () use ($blogPost, $validated) {
+            // Delete blog image if exists
+            if ($blogPost->image) {
+                $imagePath = public_path('images/blog/' . $blogPost->image);
+                if (file_exists($imagePath)) {
+                    unlink($imagePath);
+                }
+            }
+
+            // Delete related blog reports
+            BlogReport::where('blog_post_id', $blogPost->id)->delete();
+
+            // Delete the blog post (comments and likes will cascade via foreign keys)
+            $blogPost->delete();
+
+            // Update related report status if provided
+            if (!empty($validated['report_id'])) {
+                $report = BlogReport::find($validated['report_id']);
+                if ($report) {
+                    $report->update([
+                        'status' => 'resolved',
+                        'admin_notes' => 'Blog post deleted by admin.',
+                    ]);
+                }
+            }
+        });
+
+        return redirect()->route('admin.reported.blogs')->with('success', 'Blog post deleted successfully.');
     }
 
     public function announcements(Request $request)
@@ -263,6 +423,6 @@ class AdminController extends Controller
 
         $user->update($validated);
 
-        return redirect()->route('admin.account.settings')->with('success', 'Account settings updated successfully!');
+        return redirect()->route('admin.account.settings')->with('success', 'Profile updated successfully!');
     }
 }

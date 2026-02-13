@@ -31,6 +31,7 @@ class BuddyRequestResponded extends Notification implements ShouldQueue
             'responder_name' => $this->buddyRequest->receiver->userName,
             'status' => $this->response,
             'message' => "{$this->buddyRequest->receiver->userName} {$action} your buddy request",
+            'link' => route('user.friends'),
         ];
     }
 }

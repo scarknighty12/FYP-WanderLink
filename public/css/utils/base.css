@@ -130,16 +130,17 @@
 .connect-btn {
     margin-left: auto;
     padding: 10px 20px;
-    background: #F6D77A;
-    border: 2px solid #D4A748;
+    background: #fbd15b;
+    border: none;
     border-radius: 14px;
     font-weight: 700;
+    color: white;
     cursor: pointer;
     transition: 0.2s ease;
 }
 
 .connect-btn:hover {
-    background: #F2C965;
+    background: #e5c144;
 }
 
 /* DROPDOWN FILTER */
@@ -246,24 +247,26 @@
 
 .option-btn {
     padding: 12px 20px;
-    border: 2px solid #C9A24E;
+    border: none;
     border-radius: 14px;
-    background: #FBE7A2;
+    background: #f3f4f6;
     font-weight: 700;
+    color: #374151;
     cursor: pointer;
     transition: 0.2s;
 }
 
 .option-btn:hover {
-    background: #EFD387;
+    background: #e5e7eb;
 }
 
 /* Add More button */
 .add-more-btn {
     padding: 10px 20px;
-    border: 2px solid #C9A24E;
+    border: none;
     border-radius: 14px;
-    background: #F8D985;
+    background: #6b7280;
+    color: white;
     font-weight: 700;
     cursor: pointer;
     margin-top: 10px;
@@ -271,22 +274,23 @@
 }
 
 .add-more-btn:hover {
-    background: #F2C965;
+    background: #4b5563;
 }
 
 /* Done button */
 .done-btn {
     padding: 12px 30px;
-    border: 2px solid #C9A24E;
+    border: none;
     border-radius: 14px;
-    background: #F8D985;
+    background: #10b981;
+    color: white;
     font-weight: 700;
     float: right;
     margin-bottom: 40px;
 }
 
 .done-btn:hover {
-    background: #F2C965;
+    background: #059669;
 }
 
 /* =====================================
@@ -349,16 +353,17 @@
 /* Status Button */
 .trip-status-btn {
     padding: 10px 22px;
-    background: #F8D985;
-    border: 2px solid #C9A24E;
+    background: #8b5cf6;
+    border: none;
     border-radius: 14px;
     font-weight: 700;
+    color: white;
     cursor: pointer;
     transition: 0.2s ease;
 }
 
 .trip-status-btn:hover {
-    background: #F2C965;
+    background: #7c3aed;
 }
 
 /* Responsive */
@@ -408,16 +413,17 @@
 
 .cat-btn {
     padding: 10px 20px;
-    border: 2px solid #C9A24E;
+    border: none;
     border-radius: 14px;
-    background: #F9E5BA;
+    background: #f3f4f6;
     font-weight: 700;
+    color: #374151;
     cursor: pointer;
     transition: 0.2s ease;
 }
 
 .cat-btn:hover {
-    background: #F2C965;
+    background: #e5e7eb;
 }
 
 /* Input Fields */
@@ -439,8 +445,9 @@
 .add-more-btn {
     padding: 12px 25px;
     border-radius: 14px;
-    border: 2px solid #C9A24E;
-    background: #F8D985;
+    border: none;
+    background: #6b7280;
+    color: white;
     font-weight: 700;
     cursor: pointer;
     margin-bottom: 30px;
@@ -448,7 +455,7 @@
 }
 
 .add-more-btn:hover {
-    background: #F2C965;
+    background: #4b5563;
 }
 
 /* Responsive */
@@ -499,24 +506,25 @@
     width: fit-content;
     padding: 12px 24px;
     border-radius: 14px;
-    border: 2px solid #C9A24E;
-    background: #F8D985;
+    border: none;
+    background: #fbd15b;
     font-weight: 700;
-    color: #000;
+    color: white;
     text-decoration: none;
     transition: .2s ease;
 }
 
 .add-emergency-btn:hover {
-    background: #F2C965;
+    background: #e5c144;
 }
 
 /* SAVE CONTACT BUTTON */
 .save-contact-btn {
     padding: 12px 26px;
     border-radius: 14px;
-    border: 2px solid #C9A24E;
-    background: #F8D985;
+    border: none;
+    background: #10b981;
+    color: white;
     font-weight: 700;
     cursor: pointer;
     margin-top: 20px;
@@ -524,7 +532,7 @@
 }
 
 .save-contact-btn:hover {
-    background: #F2C965;
+    background: #059669;
 }
 
 /* Input fields reused from base */
@@ -556,17 +564,17 @@
 
 .create-itinerary-btn {
     padding: 10px 22px;
-    background: #F8D985;
-    border: 2px solid #C9A24E;
+    background: #fbd15b;
+    border: none;
     border-radius: 14px;
     font-weight: 700;
-    color: #000;
+    color: white;
     text-decoration: none;
     transition: 0.2s ease;
 }
 
 .create-itinerary-btn:hover {
-    background: #F2C965;
+    background: #e5c144;
 }
 
 /* Chat area */
@@ -639,9 +647,9 @@
 .send-icon-btn {
     width: 55px;
     height: 55px;
-    background: #F8D985;
+    background: #fbd15b;
     border-radius: 50%;
-    border: 2px solid #C9A24E;
+    border: none;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -650,7 +658,7 @@
 }
 
 .send-icon-btn:hover {
-    background: #F2C965;
+    background: #e5c144;
 }
 
 .send-icon {
@@ -771,16 +779,16 @@
     margin-top: 15px;
     padding: 8px 18px;
     border-radius: 14px;
-    background: #ff7777;
-    border: 2px solid #cc3333;
-    color: black;
+    background: #ef4444;
+    border: none;
+    color: white;
     font-weight: 600;
     cursor: pointer;
     transition: .2s ease;
 }
 
 .report-btn:hover {
-    background: #ff5b5b;
+    background: #dc2626;
 }
 
 /* FLOATING BUTTON ------------------------------ */
@@ -788,7 +796,7 @@
     position: fixed;
     bottom: 30px;
     right: 40px;
-    background: #FFE9A6;
+    background: #fbd15b;
     width: 60px;
     height: 60px;
     border-radius: 50%;
@@ -796,7 +804,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 2px solid #A88948;
+    border: none;
     cursor: pointer;
     transition: .2s ease;
 }
@@ -858,10 +866,11 @@
     width: 100%;
     margin-top: 20px;
     padding: 12px;
-    background: #F6D77A;
-    border: 2px solid #A88948;
+    background: #fbd15b;
+    border: none;
     border-radius: 14px;
     font-weight: 700;
+    color: white;
 }
 
 
